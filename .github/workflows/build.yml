@@ -27,8 +27,6 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Install build tools
         run: |
           apt-get update
