@@ -14,7 +14,7 @@ double-click installers, on a stable Debian base.
 - Lean KDE: Plasma, SDDM, Dolphin, Konsole, Discover with Flatpak,
   NetworkManager, Bluetooth, PipeWire, printing and Partition Manager.
   No PIM/Akonadi, no games, no GIMP, no LibreOffice, no KDE Connect,
-  no Vault, and Baloo is always removed.
+  no Vault, and Baloo indexing is always disabled.
 - Applications: Google Chrome, ONLYOFFICE, GDebi, VLC and KWrite.
   Chrome and ONLYOFFICE come from their official apt repositories,
   declared in `config/archives/` with pinned signing keys.
@@ -59,8 +59,16 @@ with a SHA-256 checksum and the manifest.
 
 ## Repository layout
 
-See [docs/MODULES.md](docs/MODULES.md) for what stays modular and what
-is a plain file in this repository.
+Everything is a plain file in this repository, no submodules:
+`Makefile` is the bootstrap, `auto/config` the image configuration,
+`config/package-lists/` the package selection by role,
+`config/archives/` the third-party apt repositories with pinned keys,
+`config/hooks/` the build-time hooks (themes fetched at pinned
+commits), `config/includes.chroot/` the files shipped in the image
+including desktop defaults, `config/includes.installer/` the
+debian-installer preseed and banner, and
+`config/bootloaders/grub-pc/` the GRUB menu, theme and splash that
+live-build also uses for EFI.
 
 ## License
 
