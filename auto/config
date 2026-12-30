@@ -36,5 +36,11 @@ lb config noauto \
     --firmware-chroot false \
     --firmware-binary true \
     --checksums sha256 \
+    --cache true \
+    --cache-packages true \
+    --cache-indices false \
+    --cache-stages bootstrap \
+    --chroot-squashfs-compression-type zstd \
+    --chroot-squashfs-compression-level 3 \
     --bootappend-live "boot=live components splash quiet live-config.username=user live-config.hostname=prototype locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \
     "${@}"

@@ -10,3 +10,13 @@ vlc
 task-english
 task-brazilian-portuguese
 fastfetch
+# Multimedia codecs so common audio/video formats open out of the box.
+ffmpeg
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+libavcodec-extra
+# Microsoft core fonts; EULA preseeded in config/preseed/.
+ttf-mscorefonts-installer

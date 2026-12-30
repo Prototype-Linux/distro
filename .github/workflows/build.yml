@@ -45,8 +45,23 @@ jobs:
           fi
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "Build channel: $CHANNEL"
+      # Package/bootstrap cache: PR runs may restore the main cache
+      # but never save, so unreviewed code cannot poison later builds.
+      - name: Restore live-build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
+          restore-keys: |
+            live-build-
       - name: Configure and build
         run: make "${{ steps.channel.outputs.channel }}"
+      - name: Save live-build cache
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
       - name: Verify ISO exists
         run: |
           ls -lh *.iso *.packages *.contents 2>/dev/null || ls -lh

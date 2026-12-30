@@ -1,0 +1,5 @@
+# Accept the Microsoft core fonts EULA at build time so the fonts
+# download in postinst without a prompt. The fonts themselves are
+# downloaded from Microsoft; see the package license before
+# redistributing the image.
+ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true

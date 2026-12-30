@@ -69,3 +69,15 @@ speech-dispatcher
 # Boot splash (theme in includes.chroot/usr/share/plymouth/themes/)
 plymouth
 plymouth-themes
+# Automatic security updates (policy in includes.chroot/etc/apt/).
+unattended-upgrades
+# Printing and scanning: driverless IPP/eSCL first, common drivers
+# for older hardware, KDE scan app.
+cups-filters
+printer-driver-gutenprint
+printer-driver-hpcups
+hplip
+sane-airscan
+ipp-usb
+skanlite
+avahi-daemon
