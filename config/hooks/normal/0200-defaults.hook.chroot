@@ -1,0 +1,52 @@
+#!/bin/sh
+# System defaults that cannot be expressed as plain files.
+set -e
+
+# Chrome is the default browser. Guarded: alternatives may not exist.
+if update-alternatives --list x-www-browser >/dev/null 2>&1; then
+    update-alternatives --set x-www-browser /usr/bin/google-chrome-stable || true
+fi
+if update-alternatives --list gnome-www-browser >/dev/null 2>&1; then
+    update-alternatives --set gnome-www-browser /usr/bin/google-chrome-stable || true
+fi
+
+# Flathub for Discover. System remote, added once at build time.
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --system --if-not-exists flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo || true
+fi
+
+# Wayland only: SDDM offers the Plasma Wayland session and nothing else.
+# The session file itself comes from plasma-workspace; make sure no X11
+# session is advertised as the default.
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-prototype.conf <<'EOF'
+[General]
+DisplayServer=wayland
+
+[Theme]
+Current=breeze
+CursorTheme=Breeze_Light
+Font=Inter Display,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[Users]
+DefaultPath=/usr/local/bin:/usr/bin:/bin
+EOF
+
+# Baloo is always removed. The pin in includes.chroot keeps it out;
+# purge here in case a dependency pulled it in.
+apt-get purge -y baloo6 baloo-kf6 2>/dev/null || true
+
+# Default wallpaper variant by build channel (see Makefile).
+# release -> normal, nightly -> beta, alpha -> private manual builds.
+CHANNEL="$(cat /etc/prototype-channel 2>/dev/null || echo release)"
+WALLPAPER_DIR=/usr/share/wallpapers/PrototypeLinux/contents/images
+case "$CHANNEL" in
+    nightly) VARIANT=1920x1080_beta.png ;;
+    alpha)   VARIANT=1920x1080_alpha.png ;;
+    *)       VARIANT=1920x1080.png ;;
+esac
+if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ]; then
+    cp "$WALLPAPER_DIR/$VARIANT" "$WALLPAPER_DIR/1920x1080.png"
+fi
+echo "Prototype channel: $CHANNEL (wallpaper: $VARIANT)"

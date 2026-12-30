@@ -1,0 +1,10 @@
+[General]
+# TODO: confirm the exact key for "copy screenshot to clipboard" on the
+# target Spectacle version before shipping. The VM2 capture did not
+# record it, so it is not guessed here.
+
+[ImageSave]
+translatedScreenshotsFolder=Screenshots
+
+[VideoSave]
+translatedScreencastsFolder=Screencasts

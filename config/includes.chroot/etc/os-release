@@ -1,0 +1,9 @@
+PRETTY_NAME="Prototype Linux"
+NAME="Prototype Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+ID=prototype
+ID_LIKE=debian
+HOME_URL="https://prototypelinux.pixelfucker.org/"
+SUPPORT_URL="https://github.com/Prototype-Linux/distro/issues"
+BUG_REPORT_URL="https://github.com/Prototype-Linux/distro/issues"

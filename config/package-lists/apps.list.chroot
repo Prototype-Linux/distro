@@ -1,0 +1,8 @@
+# Applications. Chrome and ONLYOFFICE come from config/archives/.
+google-chrome-stable
+onlyoffice-desktopeditors
+gdebi
+vlc
+# English by default, Brazilian Portuguese included. Nothing else.
+task-english
+task-brazilian-portuguese

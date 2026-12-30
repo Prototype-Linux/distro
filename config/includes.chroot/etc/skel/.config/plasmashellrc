@@ -1,0 +1,9 @@
+[PlasmaViews][Panel 1]
+alignment=132
+panelLengthMode=1
+panelOpacity=1
+panelVisibility=0
+thickness=40
+
+[PlasmaViews][Panel 1][Defaults]
+thickness=40

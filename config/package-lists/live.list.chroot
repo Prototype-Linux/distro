@@ -1,0 +1,4 @@
+# Live session only.
+live-boot
+live-config
+live-config-systemd

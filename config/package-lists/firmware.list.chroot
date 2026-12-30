@@ -1,0 +1,11 @@
+# Firmware for real hardware. non-free-firmware area is enabled in
+# auto/config.
+firmware-linux-free
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+amd64-microcode
+intel-microcode

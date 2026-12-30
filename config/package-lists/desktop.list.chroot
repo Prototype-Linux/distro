@@ -1,0 +1,66 @@
+# Lean KDE Plasma desktop. Named packages only: no task-kde-desktop,
+# no kde-standard, so no PIM/Akonadi, games or language packs sneak in.
+plasma-desktop
+plasma-workspace
+plasma-integration
+plasma-nm
+plasma-pa
+plasma-discover
+plasma-discover-backend-flatpak
+plasma-systemmonitor
+plasma-firewall
+plasma-thunderbolt
+plasma-disks
+sddm
+sddm-theme-breeze
+kde-cli-tools
+kde-config-gtk-style
+kde-config-screenlocker
+kde-config-sddm
+kde-spectacle
+dolphin
+dolphin-plugins
+konsole
+kwrite
+ark
+gwenview
+okular
+partitionmanager
+systemsettings
+kinfocenter
+kwalletmanager
+breeze
+breeze-cursor-theme
+breeze-gtk-theme
+xwayland
+# Session plumbing and integrations
+network-manager
+modemmanager
+bluez
+bluedevil
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+cups
+cups-client
+print-manager
+system-config-printer
+flatpak
+fwupd
+polkit-kde-agent-1
+xdg-desktop-portal-kde
+xdg-user-dirs
+udisks2
+upower
+power-profiles-daemon
+# Fonts and GTK theme runtime
+fonts-inter
+fonts-jetbrains-mono
+fonts-noto-core
+fonts-noto-color-emoji
+gnome-themes-extra
+gtk2-engines-murrine
+# Accessibility stays
+orca
+speech-dispatcher
