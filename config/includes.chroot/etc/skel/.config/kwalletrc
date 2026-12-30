@@ -6,6 +6,10 @@
 # naming. An existing password-less wallet opens silently, so Chrome
 # and other applications can store secrets without any prompt, also
 # in the live session where autologin gives PAM no password to use.
+# The wallet is encrypted with the full 56-byte PBKDF2-SHA512 key
+# derived from the empty password; truncating that key (the openssl
+# Blowfish default is 16 bytes) makes ksecretd reject the file with
+# error -9, so regenerate it only with a 56-byte key.
 [Wallet]
 Enabled=true
 First Use=false

@@ -19,6 +19,10 @@ disable_splash() {
 }
 disable_splash
 
+# Kate is the only text editor and must stay visible: drop any
+# per-user launcher override that could hide it with NoDisplay.
+rm -f "$HOME/.local/share/applications/org.kde.kate.desktop"
+
 plasma-apply-lookandfeel --apply com.github.vinceliuice.Graphite-nord-dark --resetLayout || true
 disable_splash
 
@@ -101,6 +105,24 @@ for (const panel of panels()) {
         widget.writeConfig("primaryActions", 0);
         widget.writeConfig("showActionButtonCaptions", true);
         widget.reloadConfig();
+    }
+    // Pinned launchers: the task manager schema default includes
+    // System Settings and Discover; drop those two, keep the rest.
+    for (const type of ["org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"]) {
+        for (const widget of panel.widgets(type)) {
+            widget.currentConfigGroup = ["General"];
+            let launchers = widget.readConfig("launchers", "");
+            if (!Array.isArray(launchers)) {
+                launchers = String(launchers).split(",");
+            }
+            launchers = launchers.filter(function (launcher) {
+                return launcher.indexOf("systemsettings") === -1
+                    && launcher.indexOf("org.kde.discover") === -1
+                    && launcher.indexOf("plasma-discover") === -1;
+            });
+            widget.writeConfig("launchers", launchers.join(","));
+            widget.reloadConfig();
+        }
     }
     for (const widget of panel.widgets("org.kde.plasma.digitalclock")) {
         widget.currentConfigGroup = ["Appearance"];
