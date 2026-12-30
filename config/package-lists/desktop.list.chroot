@@ -22,7 +22,10 @@ kde-spectacle
 dolphin
 dolphin-plugins
 konsole
-kwrite
+# Kate is the only text editor. In trixie kwrite hard-depends on
+# kate, but kate does not depend on kwrite, so listing kate alone
+# keeps KWrite out of the image entirely.
+kate
 ark
 gwenview
 okular
