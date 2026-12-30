@@ -15,6 +15,7 @@ lb config noauto \
     --mirror-binary "http://deb.debian.org/debian/" \
     --mirror-chroot-security "http://security.debian.org/debian-security/" \
     --mirror-binary-security "http://security.debian.org/debian-security/" \
+    --debootstrap-options "--include=ca-certificates" \
     --apt-recommends false \
     --apt-indices false \
     --apt-source-archives false \
@@ -32,7 +33,7 @@ lb config noauto \
     --iso-publisher "Lucas Gabriel (lucmsilva)" \
     --iso-volume "Prototype Linux" \
     --memtest none \
-    --firmware-chroot true \
+    --firmware-chroot false \
     --firmware-binary true \
     --checksums sha256 \
     --bootappend-live "boot=live components locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \

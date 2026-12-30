@@ -1,4 +1,7 @@
 # Applications. Chrome and ONLYOFFICE come from config/archives/.
+# ca-certificates must be in the bootstrap (see auto/config) so apt can
+# verify the HTTPS third-party repositories; keep it installed too.
+ca-certificates
 google-chrome-stable
 onlyoffice-desktopeditors
 gdebi

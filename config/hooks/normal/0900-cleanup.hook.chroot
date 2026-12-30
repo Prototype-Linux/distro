@@ -2,7 +2,7 @@
 # Remove build-time tools and caches so they never reach the ISO.
 set -e
 export DEBIAN_FRONTEND=noninteractive
-apt-get purge -y git sassc 2>/dev/null || true
+apt-get purge -y wget sassc 2>/dev/null || true
 apt-get autoremove -y --purge
 apt-get clean
 rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb

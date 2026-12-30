@@ -8,31 +8,37 @@ GRAPHITE_GTK_COMMIT=364173f47407164948788e4abb5e2eb46600f71a
 TELA_COMMIT=a1fffc5bfab716bd022dd228ee96fe3965cdb33d
 
 export DEBIAN_FRONTEND=noninteractive
+
+# live-build only passes http_proxy into the chroot; wget needs
+# https_proxy for the HTTPS fetches below.
+if [ -z "${https_proxy:-}" ] && [ -n "${http_proxy:-}" ]; then
+    export https_proxy="$http_proxy"
+fi
+
 apt-get update
 # Build-time only. Purged again by 0900-cleanup.
-apt-get install -y --no-install-recommends git sassc ca-certificates
+apt-get install -y --no-install-recommends wget sassc ca-certificates
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 fetch() {
-    # fetch <repo-url> <commit> <dir>
-    git init -q "$3"
-    git -C "$3" remote add origin "$1"
-    git -C "$3" fetch -q --depth 1 origin "$2"
-    git -C "$3" checkout -q FETCH_HEAD
+    # fetch <repo> <commit> <dir>: pinned-commit tarball, no git needed.
+    mkdir -p "$3"
+    wget -qO- "https://github.com/vinceliuice/$1/archive/$2.tar.gz" \
+        | tar -xz -C "$3" --strip-components=1
 }
 
-fetch https://github.com/vinceliuice/Graphite-kde-theme.git "$GRAPHITE_KDE_COMMIT" "$WORK/graphite-kde"
-fetch https://github.com/vinceliuice/Graphite-gtk-theme.git "$GRAPHITE_GTK_COMMIT" "$WORK/graphite-gtk"
-fetch https://github.com/vinceliuice/Tela-icon-theme.git "$TELA_COMMIT" "$WORK/tela"
+fetch Graphite-kde-theme "$GRAPHITE_KDE_COMMIT" "$WORK/graphite-kde"
+fetch Graphite-gtk-theme "$GRAPHITE_GTK_COMMIT" "$WORK/graphite-gtk"
+fetch Tela-icon-theme "$TELA_COMMIT" "$WORK/tela"
 
 # KDE theme: nord variant installed, original Graphite selected in skel.
 (cd "$WORK/graphite-kde" && ./install.sh -t nord)
 # GTK theme for GTK applications.
 (cd "$WORK/graphite-gtk" && ./install.sh -t blue --tweaks nord -d /usr/share/themes)
 # Icon theme goes to /usr/share/icons, not /usr/share/themes.
-(cd "$WORK/tela" && ./install.sh -n nord -d /usr/share/icons)
+(cd "$WORK/tela" && ./install.sh nord -d /usr/share/icons)
 
 # Fail the build if the expected pieces are missing.
 test -d /usr/share/icons/Tela-nord

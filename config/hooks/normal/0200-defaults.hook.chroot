@@ -33,9 +33,9 @@ Font=Inter Display,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 DefaultPath=/usr/local/bin:/usr/bin:/bin
 EOF
 
-# Baloo is always removed. The pin in includes.chroot keeps it out;
-# purge here in case a dependency pulled it in.
-apt-get purge -y baloo6 baloo-kf6 2>/dev/null || true
+# Baloo indexing is always disabled. The library itself is a hard
+# dependency of Plasma and Dolphin, so it cannot be purged; the skel
+# baloofilerc turns the indexer off for every new user.
 
 # Default wallpaper variant by build channel (see Makefile).
 # release -> normal, nightly -> beta, alpha -> private manual builds.
