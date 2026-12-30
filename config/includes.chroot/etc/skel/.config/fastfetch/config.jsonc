@@ -3,7 +3,7 @@
     "logo": {
         "type": "file",
         "source": "/usr/share/ascii/prototype-logo.txt",
-        "color": { "1": "blue", "2": "cyan" }
+        "color": { "1": "#ff7431", "2": "#ffc678" }
     },
     "display": { "separator": "  " },
     "modules": [

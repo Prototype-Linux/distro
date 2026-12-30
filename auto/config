@@ -27,6 +27,7 @@ lb config noauto \
     --uefi-secure-boot enable \
     --debian-installer live \
     --debian-installer-gui true \
+    --bootappend-installer "DEBIAN_FRONTEND=gtk theme=dark" \
     --debian-installer-distribution trixie \
     --win32-loader false \
     --iso-application "Prototype Linux" \
@@ -36,5 +37,5 @@ lb config noauto \
     --firmware-chroot false \
     --firmware-binary true \
     --checksums sha256 \
-    --bootappend-live "boot=live components live-config.username=user live-config.hostname=prototype locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \
+    --bootappend-live "boot=live components splash quiet live-config.username=user live-config.hostname=prototype locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \
     "${@}"

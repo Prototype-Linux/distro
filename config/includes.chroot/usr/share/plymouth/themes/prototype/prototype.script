@@ -1,0 +1,35 @@
+original_image = Image("wallpaper.png");
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+image_width = original_image.GetWidth();
+image_height = original_image.GetHeight();
+scale_factor = screen_height / image_height;
+new_width = image_width * scale_factor;
+new_height = screen_height;
+resized_image = original_image.Scale(new_width, new_height);
+image_sprite = Sprite(resized_image);
+pos_x = screen_width - new_width;
+image_sprite.SetX(pos_x);
+image_sprite.SetY(0);
+image_sprite.SetZ(10);
+
+progress_height = 20;
+progress_y = screen_height - progress_height;
+fg_r = 1.0; fg_g = 1.0; fg_b = 1.0; fg_a = 1.0;
+progress_fg_image = Image.ToRendered(Image.CreateFilledImage(fg_r, fg_g, fg_b, fg_a, 1, progress_height));
+progress_fg_sprite = Sprite(progress_fg_image);
+progress_fg_sprite.SetX(0);
+progress_fg_sprite.SetY(progress_y);
+progress_fg_sprite.SetZ(25);
+
+fun progress_callback (duration, progress) {
+  if (progress < 0) progress = 0;
+  if (progress > 1) progress = 1;
+  new_progress_width = screen_width * progress;
+  if (new_progress_width > 0) {
+    updated_fg_image = Image.ToRendered(Image.CreateFilledImage(fg_r, fg_g, fg_b, fg_a, new_progress_width, progress_height));
+    progress_fg_sprite.SetImage(updated_fg_image);
+  }
+}
+
+Plymouth.RegisterProgressCallback(progress_callback);

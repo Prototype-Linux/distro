@@ -64,3 +64,7 @@ gtk2-engines-murrine
 # Accessibility stays
 orca
 speech-dispatcher
+
+# Boot splash (theme in includes.chroot/usr/share/plymouth/themes/)
+plymouth
+plymouth-themes

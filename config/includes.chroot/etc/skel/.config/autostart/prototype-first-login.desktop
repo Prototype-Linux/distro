@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Prototype Linux first-login setup
+Exec=/usr/local/bin/prototype-first-login.sh
+X-KDE-autostart-after=panel
+OnlyShowIn=KDE;
+NoDisplay=true

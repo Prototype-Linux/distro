@@ -1,0 +1,4 @@
+[General]
+# Solid background in the wallpaper's base color, no image.
+type=color
+color=#313745

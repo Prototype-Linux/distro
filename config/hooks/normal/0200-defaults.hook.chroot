@@ -50,3 +50,16 @@ if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ]; then
     cp "$WALLPAPER_DIR/$VARIANT" "$WALLPAPER_DIR/1920x1080.png"
 fi
 echo "Prototype channel: $CHANNEL (wallpaper: $VARIANT)"
+
+# Plymouth shows the same image as the wallpaper, so it follows the
+# same channel variant. The initramfs hook copies the whole theme
+# directory when update-initramfs runs, so regenerate it after the
+# copy or the boot splash would keep the release image.
+PLYMOUTH_WALLPAPER=/usr/share/plymouth/themes/prototype/wallpaper.png
+if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ] \
+    && [ -f "$PLYMOUTH_WALLPAPER" ]; then
+    cp "$WALLPAPER_DIR/$VARIANT" "$PLYMOUTH_WALLPAPER"
+fi
+if command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u || true
+fi

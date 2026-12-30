@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Prototype
+Description=Prototype Linux Plymouth theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/prototype
+ScriptFile=/usr/share/plymouth/themes/prototype/prototype.script
