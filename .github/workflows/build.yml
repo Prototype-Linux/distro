@@ -52,19 +52,32 @@ jobs:
           ls -lh *.iso *.packages *.contents 2>/dev/null || ls -lh
           ISO=$(ls *.hybrid.iso *.iso 2>/dev/null | head -n 1)
           test -n "$ISO"
-          sha256sum "$ISO" > "$ISO.sha256"
-          ls *.packages
-      # Only trusted builds publish an artifact. Pull request builds run
+          mv "$ISO" prototype-linux-${{ steps.channel.outputs.channel }}.iso
+          sha256sum prototype-linux-${{ steps.channel.outputs.channel }}.iso \
+            > prototype-linux-${{ steps.channel.outputs.channel }}.iso.sha256
+          mv *.packages prototype-linux-${{ steps.channel.outputs.channel }}.packages
+      # Only trusted builds publish artifacts. Pull request builds run
       # for validation but never upload, so nothing downstream (the
       # website included) can pick up an ISO built from unreviewed code.
+      # archive: false uploads each file as-is, no zip wrapper.
       - name: Upload ISO
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: prototype-linux-iso
+          path: prototype-linux-${{ steps.channel.outputs.channel }}.iso
+          archive: false
           if-no-files-found: error
-          path: |
-            *.iso
-            *.iso.sha256
-            *.packages
-            *.contents
+      - name: Upload checksum
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          path: prototype-linux-${{ steps.channel.outputs.channel }}.iso.sha256
+          archive: false
+          if-no-files-found: error
+      - name: Upload package manifest
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          path: prototype-linux-${{ steps.channel.outputs.channel }}.packages
+          archive: false
+          if-no-files-found: error
