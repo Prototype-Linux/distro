@@ -49,16 +49,22 @@ jobs:
         run: make "${{ steps.channel.outputs.channel }}"
       - name: Verify ISO exists
         run: |
-          test -f live-image-amd64.hybrid.iso
-          sha256sum live-image-amd64.hybrid.iso > live-image-amd64.hybrid.iso.sha256
-          test -f live-image-amd64.packages
+          ls -lh *.iso *.packages *.contents 2>/dev/null || ls -lh
+          ISO=$(ls *.hybrid.iso *.iso 2>/dev/null | head -n 1)
+          test -n "$ISO"
+          sha256sum "$ISO" > "$ISO.sha256"
+          ls *.packages
+      # Only trusted builds publish an artifact. Pull request builds run
+      # for validation but never upload, so nothing downstream (the
+      # website included) can pick up an ISO built from unreviewed code.
       - name: Upload ISO
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: prototype-linux-iso
           if-no-files-found: error
           path: |
-            live-image-amd64.hybrid.iso
-            live-image-amd64.hybrid.iso.sha256
-            live-image-amd64.packages
-            live-image-amd64.contents
+            *.iso
+            *.iso.sha256
+            *.packages
+            *.contents
