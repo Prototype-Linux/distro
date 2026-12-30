@@ -11,3 +11,6 @@ user-setup
 sudo
 keyboard-configuration
 locales
+
+# Squashfs compression tool, checked by live-build in the chroot.
+zstd
