@@ -1,6 +1,0 @@
-# Applied before package installation, unlike includes.chroot.
-# These download firmware from the internet in their postinst, which
-# makes builds non-reproducible and fails without direct network.
-Package: firmware-b43-installer firmware-b43legacy-installer
-Pin: release *
-Pin-Priority: -1
