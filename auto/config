@@ -24,7 +24,8 @@ lb config noauto \
     --binary-images iso-hybrid \
     --bootloaders grub-efi \
     --uefi-secure-boot enable \
-    --debian-installer gui \
+    --debian-installer live \
+    --debian-installer-gui true \
     --debian-installer-distribution trixie \
     --win32-loader false \
     --iso-application "Prototype Linux" \
