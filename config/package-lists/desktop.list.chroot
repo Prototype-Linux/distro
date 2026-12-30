@@ -14,6 +14,7 @@ plasma-disks
 sddm
 sddm-theme-breeze
 kde-cli-tools
+kdialog
 kde-config-gtk-style
 kde-config-screenlocker
 kde-config-sddm

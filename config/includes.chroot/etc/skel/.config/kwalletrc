@@ -1,11 +1,18 @@
+# The default wallet itself is pre-created, empty and password-less,
+# in ~/.local/share/kwalletd/ (kdewallet.kwl + kdewallet.salt).
+# That file is what suppresses the creation wizard: ksecretd shows it
+# whenever an application asks for a wallet that does not exist yet,
+# regardless of "First Use" below, which only controls default-wallet
+# naming. An existing password-less wallet opens silently, so Chrome
+# and other applications can store secrets without any prompt, also
+# in the live session where autologin gives PAM no password to use.
 [Wallet]
 Enabled=true
 First Use=false
 Default Wallet=kdewallet
-Prompt on Open=false
-Close When Idle=false
-Close on Screensaver=false
 Use One Wallet=true
+Close When Idle=false
+Launch Manager=false
 
 [org.freedesktop.secrets]
 apiEnabled=true
