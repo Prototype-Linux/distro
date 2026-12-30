@@ -1,0 +1,6 @@
+# This repository builds a Linux image: every text file ships with LF,
+# no matter which OS edited it. CRLF in a hook or config breaks the build.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.svg text eol=lf
