@@ -1,3 +1,5 @@
 #!/bin/sh
+# No pipe to tee here: a pipe would mask lb build's exit code in sh,
+# letting a failed build look successful to CI.
 set -e
-lb build noauto "${@}" 2>&1 | tee build.log
+lb build noauto "${@}"
