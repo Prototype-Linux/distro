@@ -1,82 +1,66 @@
-name: Build
+name: Build ISO
 
 on:
   push:
-    branches: [ "**" ]
+    branches: [main]
+    tags: ["v*"]
+  schedule:
+    # Nightly build, beta wallpaper.
+    - cron: "0 3 * * *"
+  pull_request:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "Build channel (wallpaper variant)"
+        type: choice
+        options: [nightly, release, alpha]
+        default: nightly
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
-      image: debian:13
+      image: debian:trixie
       options: --privileged
     steps:
-      - name: Install git
-        run: |
-          apt-get update
-          apt-get install -y git ca-certificates
-
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
-
-      - name: Install dependencies
+      - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y \
-            live-build \
-            schroot \
-            debootstrap \
-            squashfs-tools \
-            xorriso \
-            isolinux \
-            syslinux-common \
-            syslinux-efi \
-            grub-efi-amd64-bin \
-            grub-pc-bin \
-            grub-common \
-            mtools \
-            dosfstools \
-            zstd \
-            eatmydata \
-            wget \
-            gnupg
-
-      - name: Cache apt archives
-        uses: actions/cache@v4
-        with:
-          path: /var/cache/apt/archives
-          key: apt-${{ runner.os }}-${{ hashFiles('lb-config/**') }}
-          restore-keys: |
-            apt-${{ runner.os }}-
-
-      - name: Cache live-build packages
-        uses: actions/cache@v4
-        with:
-          path: cache/packages.binary
-          key: lb-cache-${{ runner.os }}-${{ hashFiles('lb-config/**') }}
-          restore-keys: |
-            lb-cache-${{ runner.os }}-
-
-      - name: Configure build
+          apt-get install -y live-build git ca-certificates shellcheck make
+      - name: Lint shell hooks
+        run: make check
+      - name: Select channel
+        id: channel
         run: |
-          chmod +x lb-config/lb_config_prototype.sh
-          ./lb-config/lb_config_prototype.sh
-
-      - name: Run lb build
-        run: eatmydata lb build
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CHANNEL="${{ inputs.channel }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            CHANNEL="release"
+          else
+            CHANNEL="nightly"
+          fi
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "Build channel: $CHANNEL"
+      - name: Configure and build
+        run: make "${{ steps.channel.outputs.channel }}"
+      - name: Verify ISO exists
+        run: |
+          test -f live-image-amd64.hybrid.iso
+          sha256sum live-image-amd64.hybrid.iso > live-image-amd64.hybrid.iso.sha256
+          test -f live-image-amd64.packages
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
         with:
-          name: Prototype-amd64.hybrid.iso
-          path: "*.iso"
-          if-no-files-found: warn
-          retention-days: 90
-          archive: false
+          name: prototype-linux-iso
+          if-no-files-found: error
+          path: |
+            live-image-amd64.hybrid.iso
+            live-image-amd64.hybrid.iso.sha256
+            live-image-amd64.packages
+            live-image-amd64.contents

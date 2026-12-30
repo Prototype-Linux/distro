@@ -1,0 +1,5 @@
+#!/bin/sh
+# Live-session only tweaks. Kept separate from the installed system.
+set -e
+# Nothing here may leak into an installed system.
+true

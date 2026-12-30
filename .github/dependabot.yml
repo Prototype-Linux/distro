@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # Bump submodule pointers automatically; CI must pass before merging.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

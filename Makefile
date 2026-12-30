@@ -1,0 +1,39 @@
+# Prototype Linux build entry points.
+#
+# Channel selects the default wallpaper variant:
+#   release -> 1920x1080.png        (stable releases)
+#   nightly -> 1920x1080_beta.png   (CI nightly builds)
+#   alpha   -> 1920x1080_alpha.png  (private manual builds)
+#
+# Usage:
+#   make release   configure + build a release ISO
+#   make nightly   configure + build a nightly ISO
+#   make alpha     configure + build a private alpha ISO
+#   make clean     remove build artifacts
+
+CHANNEL_FILE := config/includes.chroot/etc/prototype-channel
+
+.PHONY: release nightly alpha build config clean check
+
+release: CHANNEL := release
+nightly: CHANNEL := nightly
+alpha: CHANNEL := alpha
+
+release nightly alpha: config build
+
+config:
+	@mkdir -p $(dir $(CHANNEL_FILE))
+	@echo "$(CHANNEL)" > $(CHANNEL_FILE)
+	@echo "Channel: $(CHANNEL)"
+	lb config
+
+build:
+	lb build
+
+check:
+	shellcheck auto/config auto/build auto/clean
+	shellcheck config/hooks/normal/*.hook.chroot config/hooks/live/*.hook.chroot
+
+clean:
+	lb clean --purge || true
+	rm -f $(CHANNEL_FILE)
