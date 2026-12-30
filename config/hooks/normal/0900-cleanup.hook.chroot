@@ -2,7 +2,9 @@
 # Remove build-time tools and caches so they never reach the ISO.
 set -e
 export DEBIAN_FRONTEND=noninteractive
-apt-get purge -y wget sassc 2>/dev/null || true
+# wget stays: google-chrome-stable depends on it, purging wget
+# would cascade and remove Chrome from the image.
+apt-get purge -y sassc 2>/dev/null || true
 apt-get autoremove -y --purge
 apt-get clean
 rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
