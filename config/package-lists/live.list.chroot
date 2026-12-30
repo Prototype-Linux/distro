@@ -2,3 +2,12 @@
 live-boot
 live-config
 live-config-systemd
+# live-config only Recommends these, and the image is built with
+# --apt-recommends false (see the Debian Live Manual, "Customizing
+# package installation"). Without user-setup the live user is never
+# created and autologin fails; without sudo there is no root access
+# in the live session.
+user-setup
+sudo
+keyboard-configuration
+locales
