@@ -1,0 +1,11 @@
+[Wallet]
+Enabled=true
+First Use=false
+Default Wallet=kdewallet
+Prompt on Open=false
+Close When Idle=false
+Close on Screensaver=false
+Use One Wallet=true
+
+[org.freedesktop.secrets]
+apiEnabled=true

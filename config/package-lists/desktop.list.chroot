@@ -29,6 +29,7 @@ partitionmanager
 systemsettings
 kinfocenter
 kwalletmanager
+libpam-kwallet5
 breeze
 breeze-cursor-theme
 breeze-gtk-theme

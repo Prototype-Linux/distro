@@ -16,8 +16,25 @@ else
     kwriteconfig6 --file kdeglobals --group Icons --key Theme Tela-nord || true
 fi
 
-# Wallpaper after the layout reset, which restores the theme default.
-plasma-apply-wallpaperimage /usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080.png || true
+# Wallpaper after the layout reset, which restores the theme default
+# and restarts the shell. Autostart can fire before plasmashell is
+# ready to accept it, so wait for the shell on D-Bus and retry,
+# then also set it through the PlasmaShell scripting API, which
+# writes the containment config directly.
+WALLPAPER=/usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080.png
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'true' >/dev/null 2>&1; then
+        break
+    fi
+    sleep 2
+done
+plasma-apply-wallpaperimage "$WALLPAPER" || true
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+for (const desktop of desktops()) {
+    desktop.wallpaperPlugin = 'org.kde.image';
+    desktop.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
+    desktop.writeConfig('Image', 'file://$WALLPAPER');
+}" || true
 
 # Panel: 40px, opaque, not floating. plasmashellrc is the documented
 # store; the evaluateScript call applies it to the running shell.
@@ -29,6 +46,10 @@ for (const panel of panels()) {
     panel.height = 40;
     panel.floating = false;
     panel.opacity = "opaque";
+    for (const widget of panel.widgets("org.kde.plasma.digitalclock")) {
+        widget.currentConfigGroup = ["Appearance"];
+        widget.writeConfig("showDate", false);
+    }
 }' || true
 
 rm -f "$HOME/.config/autostart/prototype-first-login.desktop"

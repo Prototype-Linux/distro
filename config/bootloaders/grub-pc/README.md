@@ -6,9 +6,10 @@ templates come from /usr/share/live/build/bootloaders/grub-pc and
 files here override them. There is no config/bootloaders/grub-efi
 input; putting a splash there does nothing.
 
-- splash.png (800x600): theme.cfg enables live-theme/theme.txt
-  only when /boot/grub/splash.png exists. Converted from the
-  restored splash.svg on the #24242e background.
+- splash.svg: live-build substitutes its build placeholders
+  (@ARCHITECTURE@, build date, @LINUX_VERSIONS@) and converts it
+  to /boot/grub/splash.png; theme.cfg enables live-theme/theme.txt
+  only when that PNG exists. Never flatten it to a fixed PNG.
 - live-theme/theme.txt: GRUB2 theme, title "Prototype Linux".
 - grub.cfg: menu structure; @LINUX_LIVE@ and friends are replaced
   by live-build at build time.

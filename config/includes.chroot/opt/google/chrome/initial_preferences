@@ -1,0 +1,7 @@
+{
+  "bookmark_bar": { "show_on_all_tabs": true },
+  "distribution": {
+    "import_bookmarks": true,
+    "import_bookmarks_from_file": "/opt/google/chrome/bookmarks.html"
+  }
+}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Discover
+Icon=plasmadiscover
+Exec=plasma-discover %U
+Terminal=false
+Categories=System;PackageManager;

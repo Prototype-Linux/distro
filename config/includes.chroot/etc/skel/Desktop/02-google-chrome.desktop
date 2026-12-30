@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Google Chrome
+Icon=google-chrome
+Exec=/usr/bin/google-chrome-stable %U
+Terminal=false
+Categories=Network;WebBrowser;
