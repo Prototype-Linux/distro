@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ONLYOFFICE
+GenericName=Document Editor
+Comment=Edit office documents
+Icon=onlyoffice-desktopeditors
+Exec=/usr/bin/onlyoffice-desktopeditors %U
+Terminal=false
+Categories=Office;
+StartupWMClass=ONLYOFFICE

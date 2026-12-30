@@ -41,6 +41,6 @@ lb config noauto \
     --cache-indices false \
     --cache-stages bootstrap \
     --chroot-squashfs-compression-type zstd \
-    --chroot-squashfs-compression-level 3 \
-    --bootappend-live "boot=live components splash quiet live-config.username=user live-config.hostname=prototype locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \
+    --chroot-squashfs-compression-level 1 \
+    --bootappend-live "boot=live components splash quiet live-config.username=user live-config.hostname=prototype live-config.user-fullname=\"Prototype Linux\" locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \
     "${@}"

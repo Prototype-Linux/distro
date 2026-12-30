@@ -63,3 +63,19 @@ fi
 if command -v update-initramfs >/dev/null 2>&1; then
     update-initramfs -u || true
 fi
+
+# No cdrom apt source: the installer medium entry breaks Discover
+# updates once the ISO is gone. Online mirrors stay untouched.
+for sources in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+    [ -f "$sources" ] && sed -i '/^deb cdrom:/d' "$sources"
+done
+
+# Boot menu entry must read exactly "Prototype Linux".
+# grub's 10_linux appends a suffix to GRUB_DISTRIBUTOR; drop that
+# append in the installed copy. Guarded: no-op if upstream changes.
+for grub_script in /etc/grub.d/10_linux /etc/grub.d/20_linux_xen; do
+    if [ -f "$grub_script" ]; then
+        # shellcheck disable=SC2016 # literal text in grub's script
+        sed -i 's|OS="${GRUB_DISTRIBUTOR} GNU/Linux"|OS="${GRUB_DISTRIBUTOR}"|' "$grub_script"
+    fi
+done

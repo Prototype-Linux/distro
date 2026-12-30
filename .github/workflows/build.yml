@@ -30,7 +30,7 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y live-build git ca-certificates shellcheck make zstd
+          apt-get install -y --no-install-recommends live-build git ca-certificates shellcheck make zstd
       - name: Lint shell hooks
         run: make check
       - name: Select channel
