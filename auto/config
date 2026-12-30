@@ -27,7 +27,6 @@ lb config noauto \
     --uefi-secure-boot enable \
     --debian-installer live \
     --debian-installer-gui true \
-    --bootappend-installer "DEBIAN_FRONTEND=gtk theme=dark" \
     --debian-installer-distribution trixie \
     --win32-loader false \
     --iso-application "Prototype Linux" \
