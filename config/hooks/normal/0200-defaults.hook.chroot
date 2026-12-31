@@ -37,8 +37,11 @@ EOF
 # dependency of Plasma and Dolphin, so it cannot be purged; the skel
 # baloofilerc turns the indexer off for every new user.
 
-# Default wallpaper variant by build channel (see Makefile).
+# PrototypeLinux/Plymouth variant by build channel (see Makefile).
 # release -> normal, nightly -> beta, alpha -> private manual builds.
+# The release desktop default is Prototype Mountain, selected in
+# prototype-first-login.sh; Plymouth stays the normal Prototype
+# Linux image on release and follows the variant on beta/alpha.
 CHANNEL="$(cat /etc/prototype-channel 2>/dev/null || echo release)"
 WALLPAPER_DIR=/usr/share/wallpapers/PrototypeLinux/contents/images
 case "$CHANNEL" in
@@ -49,12 +52,17 @@ esac
 if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ]; then
     cp "$WALLPAPER_DIR/$VARIANT" "$WALLPAPER_DIR/1920x1080.png"
 fi
-echo "Prototype channel: $CHANNEL (wallpaper: $VARIANT)"
+case "$CHANNEL" in
+    nightly|alpha) DEFAULT_WALLPAPER="PrototypeLinux ($VARIANT)" ;;
+    *)             DEFAULT_WALLPAPER="PrototypeMountain" ;;
+esac
+echo "Prototype channel: $CHANNEL (default wallpaper: $DEFAULT_WALLPAPER, Plymouth: $VARIANT)"
 
-# Plymouth shows the same image as the wallpaper, so it follows the
-# same channel variant. The initramfs hook copies the whole theme
-# directory when update-initramfs runs, so regenerate it after the
-# copy or the boot splash would keep the release image.
+# Plymouth follows the PrototypeLinux channel variant: normal image
+# on release, beta/alpha image on those channels. The initramfs
+# hook copies the whole theme directory when update-initramfs runs,
+# so regenerate it after the copy or the boot splash would keep
+# the release image.
 PLYMOUTH_WALLPAPER=/usr/share/plymouth/themes/prototype/wallpaper.png
 if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ] \
     && [ -f "$PLYMOUTH_WALLPAPER" ]; then

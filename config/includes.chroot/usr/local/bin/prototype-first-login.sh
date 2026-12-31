@@ -42,7 +42,20 @@ fi
 # ready to accept it, so wait for the shell on D-Bus and retry,
 # then also set it through the PlasmaShell scripting API, which
 # writes the containment config directly.
-WALLPAPER=/usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080.png
+# Default by build channel: final releases use Prototype Mountain;
+# nightly/beta and alpha keep the PrototypeLinux image, which the
+# channel hook has already swapped for the beta/alpha variant.
+# Plymouth is separate and unchanged: normal on release, beta/alpha
+# variant on those channels.
+CHANNEL="$(cat /etc/prototype-channel 2>/dev/null || echo release)"
+case "$CHANNEL" in
+    nightly|alpha)
+        WALLPAPER=/usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080.png
+        ;;
+    *)
+        WALLPAPER=/usr/share/wallpapers/PrototypeMountain/contents/images/1920x1080.png
+        ;;
+esac
 for i in 1 2 3 4 5 6 7 8 9 10; do
     if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'true' >/dev/null 2>&1; then
         break

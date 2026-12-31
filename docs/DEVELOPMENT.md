@@ -62,11 +62,13 @@ cd distro
 sudo make nightly
 ```
 
-Channels select the default wallpaper variant and nothing else:
+Channels select the default wallpaper and nothing else. Plymouth
+stays the normal Prototype Linux image on release and follows the
+beta/alpha variant on those channels:
 
 | Command        | Channel | Wallpaper              | Used for          |
 | -------------- | ------- | ---------------------- | ----------------- |
-| `make release` | release | `1920x1080.png`        | stable releases   |
+| `make release` | release | Prototype Mountain     | stable releases   |
 | `make nightly` | nightly | `1920x1080_beta.png`   | CI nightly builds |
 
 Other targets: `make check` lints the shell hooks, `make clean`

@@ -1,7 +1,7 @@
 # Prototype Linux build entry points.
 #
-# Channel selects the default wallpaper variant:
-#   release -> 1920x1080.png        (stable releases)
+# Channel selects the default wallpaper:
+#   release -> PrototypeMountain    (stable releases; Plymouth normal)
 #   nightly -> 1920x1080_beta.png   (CI nightly builds)
 #   alpha   -> 1920x1080_alpha.png  (private manual builds)
 #
