@@ -25,9 +25,13 @@ the same way.
 - ONLYOFFICE: `.list.chroot` plus `.key.chroot` for the
   build, and `.list.binary` for runtime, signed by
   `/etc/apt/keyrings/onlyoffice.gpg`, shipped under
-  `config/includes.chroot/etc/apt/keyrings/` so no
+  `config/includes.chroot_before_packages/etc/apt/keyrings/`
+  so it already exists when the archives swap activates the
+  binary list and runs apt update (plain `includes.chroot`
+  are copied only after that swap, too late), and so no
   third-party key stays globally trusted in trusted.gpg.d
-  in the image. There is no `.key.binary` on purpose.
+  in the image. There is no `.key.binary` on purpose: it
+  would land in trusted.gpg.d.
 - Free Download Manager: build-only `.list.chroot` plus
   `.key.chroot` here, like Chrome, because its package
   creates its own runtime source signed by

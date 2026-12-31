@@ -37,7 +37,20 @@ test -f "$APT/sources.list.d/onlyoffice.list" \
     || fail "onlyoffice.list missing"
 test ! -e "$APT/sources.list.d/onlyoffice.sources" \
     || fail "duplicate onlyoffice.sources shipped"
-test -f "$APT/keyrings/onlyoffice.gpg" || fail "onlyoffice keyring missing"
+# ONLYOFFICE: exactly one source mentioning its repository,
+# signed by its own keyring, which must ship present, non-empty
+# and readable by everyone (apt drops privileges to _apt; a
+# root-only keyring fails signature verification at runtime).
+oo_files="$(grep -rl 'download.onlyoffice.com' \
+    "$APT/sources.list.d/" || true)"
+[ "$(printf '%s\n' "$oo_files" | grep -c .)" -eq 1 ] \
+    || fail "expected exactly one ONLYOFFICE source, found: $oo_files"
+[ "$oo_files" = "$APT/sources.list.d/onlyoffice.list" ] \
+    || fail "ONLYOFFICE source is not onlyoffice.list: $oo_files"
+test -s "$APT/keyrings/onlyoffice.gpg" \
+    || fail "onlyoffice keyring missing or empty"
+[ -n "$(find "$APT/keyrings/onlyoffice.gpg" -perm -o=r)" ] \
+    || fail "onlyoffice keyring not world-readable"
 grep -q "signed-by=/etc/apt/keyrings/onlyoffice.gpg" \
     "$APT/sources.list.d/onlyoffice.list" \
     || fail "onlyoffice not signed by its own keyring"
@@ -51,13 +64,16 @@ grep -qi 'signed-by[:=] */usr/share/keyrings/freedownloadmanager.gpg' \
     "$fdm_files" || fail "FDM source not signed by its keyring"
 test -f "$WORK/root/usr/share/keyrings/freedownloadmanager.gpg" \
     || fail "FDM keyring missing"
-# Third-party keys must never be globally trusted.
-for name in onlyoffice freedownloadmanager; do
-    test ! -e "$APT/trusted.gpg.d/${name}.key.gpg" \
-        || fail "${name} key in trusted.gpg.d"
-    test ! -e "$APT/trusted.gpg.d/${name}.key.chroot.gpg" \
-        || fail "${name} build key shipped in trusted.gpg.d"
-done
+# Third-party keys must never be globally trusted: nothing in
+# trusted.gpg.d may mention a third-party vendor, in any naming
+# variant live-build or a package postinst might use.
+if [ -d "$APT/trusted.gpg.d" ]; then
+    third_party="$(find "$APT/trusted.gpg.d" -maxdepth 1 \
+        \( -iname '*onlyoffice*' -o -iname '*freedownloadmanager*' \
+           -o -iname '*google*' -o -iname '*chrome*' \) -print)"
+    [ -z "$third_party" ] \
+        || fail "third-party key in trusted.gpg.d: $third_party"
+fi
 test -f "$APT/preferences.d/backports-kernel.pref" \
     || fail "backports kernel pin missing from image"
 if grep -rq '^deb cdrom:' "$APT/"; then

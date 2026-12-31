@@ -54,7 +54,10 @@ End users only need the top-level README.
   hook fails unless exactly one package-owned FDM source
   ships. ONLYOFFICE also has a `.list.binary` for runtime,
   signed by `/etc/apt/keyrings/onlyoffice.gpg` shipped under
-  `config/includes.chroot/`, so no third-party key stays
+  `config/includes.chroot_before_packages/` (plain
+  `includes.chroot` are copied after the archives swap that
+  activates the binary list and runs apt update, too late),
+  so no third-party key stays
   globally trusted in `trusted.gpg.d/` in the image, per
   apt-secure(8). The live image carries five one-line sources
   (four Debian suites plus the installer pool) plus the three
