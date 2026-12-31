@@ -64,7 +64,7 @@ jobs:
       - name: Configure and build
         run: make "${{ steps.channel.outputs.channel }}"
       - name: Verify shipped apt sources
-        run: ./scripts/verify-image.sh
+        run: sh ./scripts/verify-image.sh
       - name: Verify ISO exists
         run: |
           ls -lh *.iso *.packages *.contents 2>/dev/null || ls -lh
