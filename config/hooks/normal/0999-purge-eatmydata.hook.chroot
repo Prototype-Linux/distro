@@ -1,0 +1,9 @@
+#!/bin/sh
+# eatmydata is a build-time accelerator only (see
+# config/environment.chroot); it must not ship in the ISO.
+# This runs last so every earlier hook still benefits. Later
+# chroot commands only get a harmless ld.so warning about the
+# missing preload library.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get purge -y eatmydata libeatmydata1 2>/dev/null || true

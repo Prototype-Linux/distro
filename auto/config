@@ -15,13 +15,15 @@ lb config noauto \
     --mirror-binary "http://deb.debian.org/debian/" \
     --mirror-chroot-security "http://security.debian.org/debian-security/" \
     --mirror-binary-security "http://security.debian.org/debian-security/" \
-    --debootstrap-options "--include=ca-certificates" \
+    --debootstrap-options "--include=ca-certificates,eatmydata" \
     --apt-recommends false \
     --apt-indices false \
     --apt-source-archives false \
     --security true \
     --updates true \
-    --backports false \
+    --backports true \
+    --linux-packages linux-image \
+    --linux-flavours amd64 \
     --binary-images iso-hybrid \
     --bootloaders grub-efi \
     --uefi-secure-boot enable \
@@ -32,6 +34,7 @@ lb config noauto \
     --iso-application "Prototype Linux" \
     --iso-publisher "Lucas Gabriel (lucmsilva)" \
     --iso-volume "Prototype Linux" \
+    --iso-preparer "Prototype Linux" \
     --memtest none \
     --firmware-chroot false \
     --firmware-binary true \
@@ -42,5 +45,6 @@ lb config noauto \
     --cache-stages bootstrap \
     --chroot-squashfs-compression-type zstd \
     --chroot-squashfs-compression-level 1 \
+    --bootappend-install "theme=dark" \
     --bootappend-live "boot=live components splash quiet live-config.username=user live-config.hostname=prototype live-config.user-fullname=Prototype_Linux locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC" \
     "${@}"

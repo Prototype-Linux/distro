@@ -7,9 +7,33 @@ double-click installers, on a stable Debian base.
 ## Design decisions
 
 - Debian **trixie**, pinned. Never a floating `stable`.
+- **Newest kernel from trixie-backports**, with matching firmware
+  and microcode, pinned in `config/archives/backports-kernel.pref`.
+  Everything else stays on trixie. Debian signs `linux-image-*`
+  by default (the unsigned variant is `linux-image-*-unsigned`),
+  so the backports kernel boots under Secure Boot through
+  `shim-signed` and `grub-efi-amd64-signed`. The live and
+  installed systems ship exactly one kernel: the
+  `0950-single-kernel` hook purges any extra kernel and fails
+  the build if more than one remains. The graphical installer
+  boots its own trixie kernel from outside the squashfs; that
+  kernel is only the installer's runtime and is never installed.
+  There is no backports build of the installer to switch to:
+  trixie-backports carries kernel module udebs, but no
+  `installer-amd64` images, and live-build's `daily` installer is
+  the next-release (testing/unstable) installer, whose udebs do
+  not match a trixie live system. Rebuilding d-i from git would
+  still take udebs from trixie, which has no modules for the
+  backports kernel. So the installer kernel stays trixie by
+  design; it never lands on disk.
 - **UEFI only.** No BIOS/MBR boot (no `grub-pc`, no syslinux).
 - **Wayland only** Plasma session.
-- **debian-installer, graphical mode only.**
+- **debian-installer, graphical mode only,** dark theme from the
+  first screen (`theme=dark` boot parameter plus preseed), own
+  banner, hostname `prototype`, firmware loaded without prompting,
+  and security/updates/backports plus contrib/non-free kept
+  enabled in the installed system. Partitioning is never
+  preseeded.
 - English by default, Brazilian Portuguese included.
 - Lean KDE: Plasma, SDDM, Dolphin, Konsole, Discover with Flatpak,
   NetworkManager, Bluetooth, PipeWire, printing and Partition Manager.

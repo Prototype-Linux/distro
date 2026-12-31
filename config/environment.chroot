@@ -1,0 +1,6 @@
+# Build-time only: skip fsync inside the disposable chroot.
+# live-build clears the environment when entering the chroot, so
+# LD_PRELOAD has to be declared here to reach dpkg/apt. The
+# eatmydata package comes from debootstrap --include and is purged
+# by the 0999 hook, so it never reaches the ISO.
+LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libeatmydata.so

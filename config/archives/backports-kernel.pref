@@ -1,0 +1,13 @@
+# Newest kernel Debian offers for trixie, from trixie-backports.
+# Backports normally sits at priority 100, below trixie at 500, so
+# nothing is taken from it automatically. This pin raises only the
+# kernel, its support packages, firmware and microcode to 990, so
+# the live image, the installer pool and the installed system all
+# track the backports kernel while everything else stays on trixie.
+# No .chroot/.binary suffix: live-build applies a plain .pref in
+# both stages and leaves it in the installed system, where the
+# backports source also stays enabled, so kernel updates keep
+# coming from backports with a normal apt upgrade.
+Package: linux-image-* linux-headers-* linux-kbuild-* linux-base linux-base-* linux-binary-* linux-modules-* firmware-* amd64-microcode intel-microcode
+Pin: release n=trixie-backports
+Pin-Priority: 990

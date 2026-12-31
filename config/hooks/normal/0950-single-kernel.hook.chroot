@@ -1,0 +1,70 @@
+#!/bin/sh
+# Guarantee exactly one kernel in the image: the newest signed
+# linux-image-*-amd64, which the backports pin in
+# config/archives/backports-kernel.pref resolves to
+# trixie-backports. Debian signs linux-image-* by default (the
+# unsigned variant is linux-image-*-unsigned), so the backports
+# kernel boots under Secure Boot through shim-signed and
+# grub-efi-amd64-signed, both in the installer package list.
+#
+# The debian-installer boots its own trixie kernel from outside
+# the squashfs; that kernel is never installed. This hook only
+# sees the chroot that becomes the live and installed system.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# Installed versioned kernel packages, one "package version" per line.
+kernels="$(dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' \
+    'linux-image-[0-9]*' 2>/dev/null | awk '$1 ~ /^ii/ {print $2, $3}')"
+
+if [ -z "$kernels" ]; then
+    echo "ERROR: no kernel installed in the image" >&2
+    exit 1
+fi
+
+# Keep the highest version; purge every other kernel.
+keep_pkg=""
+keep_ver=""
+for entry in $(echo "$kernels" | awk '{print $1 "=" $2}'); do
+    pkg="${entry%%=*}"
+    ver="${entry#*=}"
+    case "$pkg" in
+        *-unsigned)
+            echo "ERROR: unsigned kernel $pkg must not ship (Secure Boot)" >&2
+            exit 1
+            ;;
+    esac
+    if [ -z "$keep_pkg" ] || dpkg --compare-versions "$ver" gt "$keep_ver"; then
+        keep_pkg="$pkg"
+        keep_ver="$ver"
+    fi
+done
+
+for entry in $(echo "$kernels" | awk '{print $1 "=" $2}'); do
+    pkg="${entry%%=*}"
+    if [ "$pkg" != "$keep_pkg" ]; then
+        suffix="${pkg#linux-image-}"
+        echo "Purging extra kernel $pkg, keeping $keep_pkg"
+        apt-get purge -y "$pkg" \
+            "linux-headers-$suffix" "linux-modules-$suffix" \
+            "linux-binary-$suffix" 2>/dev/null || apt-get purge -y "$pkg"
+        rm -f "/boot/vmlinuz-$suffix" "/boot/initrd.img-$suffix" \
+            "/boot/config-$suffix" "/boot/System.map-$suffix"
+    fi
+done
+apt-get autoremove -y --purge
+
+# Final check: fail the build rather than ship two kernels.
+count="$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' \
+    'linux-image-[0-9]*' 2>/dev/null | awk '$1 ~ /^ii/ {n++} END {print n+0}')"
+boot_count="$(find /boot -maxdepth 1 -name 'vmlinuz-*' | wc -l)"
+if [ "$count" -ne 1 ] || [ "$boot_count" -ne 1 ]; then
+    echo "ERROR: expected exactly one kernel, found $count packages" \
+        "and $boot_count /boot/vmlinuz-* files" >&2
+    exit 1
+fi
+echo "Single kernel in image: $keep_pkg $keep_ver"
+
+if command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u
+fi
