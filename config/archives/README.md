@@ -4,15 +4,20 @@ Exactly one definition per repository at every stage: a second
 definition with a different Signed-By makes apt refuse to read
 any sources.
 
-- Google Chrome and Free Download Manager: build-only
-  `.list.chroot` here, because their packages create their own
-  runtime source on install. FDM's build list points at
+- Google Chrome: build-only `.list.chroot` plus `.key.chroot`
+  here, because its package creates its own runtime source on
+  install. live-build copies the key and runs apt update when
+  applying `config/archives/`, before
+  `includes.chroot_before_packages` are copied, so an archives
+  list must never point at a keyring seeded there.
+- ONLYOFFICE and Free Download Manager: source plus keyring
+  together under `config/includes.chroot_before_packages/`
+  (ONLYOFFICE as deb822 `.sources`, FDM as `.list` signed by
   `/usr/share/keyrings/freedownloadmanager.gpg`, the keyring
-  its package uses, seeded under
-  `config/includes.chroot_before_packages/`.
-- ONLYOFFICE: declared once as deb822 `.sources` plus keyring
-  under `config/includes.chroot_before_packages/etc/apt/`, so
-  it serves the build and stays at runtime.
+  its package uses). They appear only after the archives apt
+  update, in time for the package-lists update. If the FDM
+  package creates its own source on install, the finalize
+  hook drops the seeded one so exactly one definition ships.
 
 Signing key fingerprints:
 

@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: cache
-          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
+          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'config/includes.chroot_before_packages/**', 'auto/config') }}
       - name: Configure and build
         run: make "${{ steps.channel.outputs.channel }}"
       - name: Verify shipped apt sources
@@ -79,7 +79,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: cache
-          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
+          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'config/includes.chroot_before_packages/**', 'auto/config') }}
       # Only trusted builds publish artifacts. Pull request builds run
       # for validation but never upload, so nothing downstream (the
       # website included) can pick up an ISO built from unreviewed code.
