@@ -34,6 +34,20 @@ for f in /etc/apt/sources.list.d/*; do
     fi
 done
 
+# Same for ONLYOFFICE: the runtime source and its keyring ship
+# together in config/includes.chroot (copied after packages,
+# before hooks) as onlyoffice-runtime.list, signed by
+# /etc/apt/keyrings/onlyoffice.gpg. The distinct name matters:
+# the archives swap after the hooks deletes
+# sources.list.d/onlyoffice.list by name (basename of the
+# .list.chroot), so a runtime list with that name would be
+# deleted with the build one. Drop the build list now, before
+# the first apt call, so only one definition ever reaches apt.
+if [ -f /etc/apt/sources.list.d/onlyoffice-runtime.list ]; then
+    test -s /etc/apt/keyrings/onlyoffice.gpg
+    rm -f /etc/apt/sources.list.d/onlyoffice.list
+fi
+
 apt-get update
 # Build-time only. Purged again by the finalize hook.
 apt-get install -y --no-install-recommends sassc

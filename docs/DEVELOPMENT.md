@@ -52,12 +52,19 @@ End users only need the top-level README.
   the first hook drops the FDM build list before its first
   apt call once the package source exists, and the finalize
   hook fails unless exactly one package-owned FDM source
-  ships. ONLYOFFICE also has a `.list.binary` for runtime,
-  signed by `/etc/apt/keyrings/onlyoffice.gpg`, installed by
-  the finalize hook from the build key in `trusted.gpg.d/`
-  (hooks run before the archives swap that activates the
-  binary list and runs apt update; seeding the keyring via
-  includes proved unreliable in CI), so no third-party key stays
+  ships. ONLYOFFICE is build-only here too (no
+  `.list.binary`): its runtime source and keyring ship
+  together in `config/includes.chroot/`
+  (`onlyoffice-runtime.list` signed by
+  `/etc/apt/keyrings/onlyoffice.gpg`), copied after packages
+  and before hooks, and the first hook drops the build list
+  before its first apt call. The distinct runtime name
+  survives the archives swap after the hooks, which deletes
+  `sources.list.d/onlyoffice.list` by name and the
+  `trusted.gpg.d/` build key, then runs apt update seeing
+  only the runtime definition with its keyring present.
+  Earlier `.list.binary` designs failed in CI with the
+  keyring missing at that swap. No third-party key stays
   globally trusted in `trusted.gpg.d/` in the image, per
   apt-secure(8). The live image carries five one-line sources
   (four Debian suites plus the installer pool) plus the three

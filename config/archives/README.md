@@ -23,13 +23,22 @@ the same way.
   here, because its package creates its own runtime source on
   install.
 - ONLYOFFICE: `.list.chroot` plus `.key.chroot` for the
-  build, and `.list.binary` for runtime, signed by
-  `/etc/apt/keyrings/onlyoffice.gpg`, installed by the
-  finalize hook from the build key before the archives swap
-  activates the binary list and runs apt update, and so no
-  third-party key stays globally trusted in trusted.gpg.d
-  in the image. There is no `.key.binary` on purpose: it
-  would land in trusted.gpg.d.
+  build only; there is deliberately no `.list.binary` or
+  `.key.binary`. The runtime source and keyring ship
+  together in `config/includes.chroot/`
+  (`etc/apt/sources.list.d/onlyoffice-runtime.list` signed
+  by `/etc/apt/keyrings/onlyoffice.gpg`), copied after
+  packages and before hooks; the first hook drops the build
+  list before its first apt call. The distinct runtime name
+  is load-bearing: the archives swap after the hooks
+  deletes `sources.list.d/onlyoffice.list` by name
+  (basename of the `.list.chroot`) and the trusted.gpg.d
+  build key, then runs apt update, which sees only the
+  runtime definition with its keyring present. Earlier
+  designs (`.list.binary` plus a keyring seeded via
+  includes or installed by the finalize hook) failed in CI
+  with the keyring missing at that swap. No third-party key
+  stays globally trusted in trusted.gpg.d in the image.
 - Free Download Manager: build-only `.list.chroot` plus
   `.key.chroot` here, like Chrome, because its package
   creates its own runtime source signed by

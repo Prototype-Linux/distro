@@ -3,8 +3,11 @@
 # place that sees the end state (a chroot hook runs before
 # live-build swaps chroot archives for binary ones).
 # Live image: 4 Debian suites + installer pool in sources.list,
-# Chrome as deb822 .sources, ONLYOFFICE as the .list.binary
-# signed by /etc/apt/keyrings/onlyoffice.gpg, and exactly one
+# Chrome as deb822 .sources, ONLYOFFICE as the runtime list
+# shipped in includes.chroot (onlyoffice-runtime.list, signed
+# by /etc/apt/keyrings/onlyoffice.gpg; the distinct name
+# survives the archives swap, which deletes onlyoffice.list
+# by name), and exactly one
 # FDM source: the package's own, signed by
 # /usr/share/keyrings/freedownloadmanager.gpg (its postinst
 # creates it; declaring a second one conflicts on Signed-By).
@@ -33,8 +36,10 @@ test -f "$APT/sources.list.d/google-chrome.sources" \
     || fail "google-chrome.sources missing"
 test ! -e "$APT/sources.list.d/google-chrome.list" \
     || fail "duplicate google-chrome.list shipped"
-test -f "$APT/sources.list.d/onlyoffice.list" \
-    || fail "onlyoffice.list missing"
+test -f "$APT/sources.list.d/onlyoffice-runtime.list" \
+    || fail "onlyoffice-runtime.list missing"
+test ! -e "$APT/sources.list.d/onlyoffice.list" \
+    || fail "build onlyoffice.list shipped"
 test ! -e "$APT/sources.list.d/onlyoffice.sources" \
     || fail "duplicate onlyoffice.sources shipped"
 # ONLYOFFICE: exactly one source mentioning its repository,
@@ -45,14 +50,14 @@ oo_files="$(grep -rl 'download.onlyoffice.com' \
     "$APT/sources.list.d/" || true)"
 [ "$(printf '%s\n' "$oo_files" | grep -c .)" -eq 1 ] \
     || fail "expected exactly one ONLYOFFICE source, found: $oo_files"
-[ "$oo_files" = "$APT/sources.list.d/onlyoffice.list" ] \
-    || fail "ONLYOFFICE source is not onlyoffice.list: $oo_files"
+[ "$oo_files" = "$APT/sources.list.d/onlyoffice-runtime.list" ] \
+    || fail "ONLYOFFICE source is not onlyoffice-runtime.list: $oo_files"
 test -s "$APT/keyrings/onlyoffice.gpg" \
     || fail "onlyoffice keyring missing or empty"
 [ -n "$(find "$APT/keyrings/onlyoffice.gpg" -perm -o=r)" ] \
     || fail "onlyoffice keyring not world-readable"
 grep -q "signed-by=/etc/apt/keyrings/onlyoffice.gpg" \
-    "$APT/sources.list.d/onlyoffice.list" \
+    "$APT/sources.list.d/onlyoffice-runtime.list" \
     || fail "onlyoffice not signed by its own keyring"
 # FDM: exactly one source mentioning its repository, signed by
 # the keyring its package installs; no second definition.
