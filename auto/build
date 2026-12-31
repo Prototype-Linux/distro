@@ -1,14 +1,7 @@
 #!/bin/sh
-# No pipe to tee here: a pipe would mask lb build's exit code in sh,
-# letting a failed build look successful to CI.
-#
-# No LD_PRELOAD/eatmydata either, on the host or in the chroot: when
-# the library is absent inside the chroot, ld.so prints a warning on
-# every process, and maintainer scripts that capture command output
-# break on the polluted text (shim-signed's preinst parses mokutil
-# output and aborts on anything unexpected). The fsync speedup comes
-# from dpkg's own force-unsafe-io instead, enabled only during the
-# build through includes.chroot_before_packages and removed by the
-# 0999 hook before the ISO is assembled.
+# No pipe to tee: it would mask lb build's exit code in sh.
+# No eatmydata/LD_PRELOAD: loader warnings pollute maintainer
+# scripts that parse command output (shim-signed). The build
+# speedup is dpkg force-unsafe-io, removed by the finalize hook.
 set -e
 lb build noauto "${@}"

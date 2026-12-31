@@ -159,9 +159,6 @@ toolBarFont=Inter Display,10.2,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 [Icons]
 Theme=Tela-nord
 
-[KDE]
-LookAndFeelPackage=com.github.vinceliuice.Graphite-nord-dark
-
 [KFileDialog Settings]
 Allow Expansion=false
 Automatically select filename extension=true

@@ -18,17 +18,8 @@ disable_splash() {
     kwriteconfig6 --file ksplashrc --group KSplash --key Theme None || true
 }
 disable_splash
-
-# Kate is the only text editor and must stay visible: drop any
-# per-user launcher override that could hide it with NoDisplay.
-rm -f "$HOME/.local/share/applications/org.kde.kate.desktop"
-
 plasma-apply-lookandfeel --apply com.github.vinceliuice.Graphite-nord-dark --resetLayout || true
 disable_splash
-
-# Lock screen: solid #313745, same as the SDDM login screen.
-kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.color || true
-kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.color --group General --key Color 49,55,69 || true
 
 # Icons after the global theme, or the theme's icon choice wins.
 if [ -x /usr/lib/plasma-changeicons ]; then
@@ -49,14 +40,17 @@ fi
 # variant on those channels.
 CHANNEL="$(cat /etc/prototype-channel 2>/dev/null || echo release)"
 case "$CHANNEL" in
-    nightly|alpha)
-        WALLPAPER=/usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080.png
+    nightly)
+        WALLPAPER=/usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080_beta.png
+        ;;
+    alpha)
+        WALLPAPER=/usr/share/wallpapers/PrototypeLinux/contents/images/1920x1080_alpha.png
         ;;
     *)
         WALLPAPER=/usr/share/wallpapers/PrototypeMountain/contents/images/1920x1080.png
         ;;
 esac
-for i in 1 2 3 4 5 6 7 8 9 10; do
+for _ in 1 2 3 4 5 6 7 8 9 10; do
     if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'true' >/dev/null 2>&1; then
         break
     fi
@@ -98,11 +92,7 @@ for (const desktop of desktops()) {
     desktop.reloadConfig();
 }' || true
 
-# Panel: 40px, opaque, not floating. plasmashellrc is the documented
-# store; the evaluateScript call applies it to the running shell.
-kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel 1" --key thickness 40 || true
-kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel 1" --key floating 0 || true
-kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel 1" --key panelOpacity 1 || true
+# Panel: 40px, opaque, not floating, via the Plasma scripting API.
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
 for (const panel of panels()) {
     panel.height = 40;

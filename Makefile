@@ -14,6 +14,7 @@
 CHANNEL_FILE := config/includes.chroot/etc/prototype-channel
 
 .PHONY: release nightly alpha build config clean check
+.NOTPARALLEL:
 
 release: CHANNEL := release
 nightly: CHANNEL := nightly
@@ -32,7 +33,7 @@ build:
 
 check:
 	shellcheck auto/config auto/build auto/clean
-	shellcheck config/hooks/normal/*.hook.chroot config/hooks/live/*.hook.chroot
+	shellcheck config/hooks/normal/*.hook.chroot config/includes.chroot/usr/local/bin/prototype-first-login.sh config/includes.chroot/lib/live/config/9999-prototype-live-password scripts/verify-image.sh
 
 clean:
 	lb clean --purge || true

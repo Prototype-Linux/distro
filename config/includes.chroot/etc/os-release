@@ -8,3 +8,4 @@ VERSION_CODENAME=trixie
 HOME_URL="https://prototypelinux.lucmsilva.com/"
 SUPPORT_URL="https://github.com/Prototype-Linux/distro/issues"
 BUG_REPORT_URL="https://github.com/Prototype-Linux/distro/issues"
+LOGO=prototype-logo

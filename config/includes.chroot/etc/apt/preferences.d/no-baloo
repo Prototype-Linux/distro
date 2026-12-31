@@ -1,4 +1,0 @@
-# Baloo is always removed from Prototype Linux.
-Package: baloo6 baloo-kf6 libkf6baloo6
-Pin: release *
-Pin-Priority: -1

@@ -1,4 +1,4 @@
-# Build-time only, removed by the 0999 hook before the ISO is
+# Build-time only, removed by the finalize hook before the ISO is
 # assembled, so the shipped and installed systems keep dpkg's safe
 # I/O. The build chroot is disposable, so skipping the fsyncs dpkg
 # does before renames when unpacking is a pure speedup here. This

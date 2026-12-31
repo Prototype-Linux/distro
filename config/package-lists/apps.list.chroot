@@ -10,6 +10,8 @@ vlc
 task-english
 task-brazilian-portuguese
 fastfetch
+# Explicit: Chrome depends on it and the PeaZip hook fetches with it.
+wget
 # Multimedia codecs so common audio/video formats open out of the box.
 ffmpeg
 gstreamer1.0-plugins-base

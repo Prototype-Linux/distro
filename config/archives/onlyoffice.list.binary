@@ -1,1 +1,0 @@
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/onlyoffice.gpg.key.binary.gpg] https://download.onlyoffice.com/repo/debian squeeze main

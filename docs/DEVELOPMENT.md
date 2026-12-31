@@ -34,7 +34,18 @@ End users only need the top-level README.
   the reverse).
 - Chrome, ONLYOFFICE and Free Download Manager come from their
   official apt repositories, declared in `config/archives/`
-  with pinned signing keys. The FDM Chrome extension
+  with pinned signing keys, build-only (`.list.chroot`).
+  At runtime each is a deb822 `.sources` file signed by its
+  own key in `/etc/apt/keyrings/` (Chrome migrates its own
+  source that way when installed), never a globally trusted
+  key in `trusted.gpg.d/`, per apt-secure(8). The live image
+  carries five one-line sources (four Debian suites plus the
+  installer pool) and the three deb822 files; the installed
+  system rewrites Debian as deb822 with `Signed-By` in the
+  preseed and drops the pool, leaving seven sources. CI verifies the
+  shipped squashfs with `scripts/verify-image.sh`, because a
+  chroot hook runs before the binary archives are swapped in
+  and cannot see the final state. The FDM Chrome extension
   (`ahmpjcflkgiildlgicmcieglgoilbfdp`) is preinstalled through
   Chrome's external-extension preferences file in
   `config/includes.chroot/opt/google/chrome/extensions/`, not a
@@ -70,6 +81,7 @@ beta/alpha variant on those channels:
 | -------------- | ------- | ---------------------- | ----------------- |
 | `make release` | release | Prototype Mountain     | stable releases   |
 | `make nightly` | nightly | `1920x1080_beta.png`   | CI nightly builds |
+| `make alpha`   | alpha   | `1920x1080_alpha.png`  | private builds    |
 
 Other targets: `make check` lints the shell hooks, `make clean`
 removes build artifacts and the generated channel file.
@@ -77,14 +89,15 @@ removes build artifacts and the generated channel file.
 CI uses the same entry points: pushes to `main` and the
 scheduled build run `make nightly`, version tags run
 `make release`, and a manual dispatch can pick any channel.
-CI caches bootstrap and packages keyed by the package lists,
-archives and `auto/config`; the chroot stage is never cached,
-so hook/include changes always take effect.
+CI caches bootstrap and packages, keyed by the package lists,
+archives and `auto/config`. The chroot stage is never cached,
+so hook/include changes always take effect. Pull requests
+restore the cache but never save it.
 
 Package installation inside the disposable build chroot uses
 dpkg's `force-unsafe-io` (see
 `config/includes.chroot_before_packages/`), removed by the
-final hook before the ISO is assembled. No `LD_PRELOAD`
+finalize hook before the ISO is assembled. No `LD_PRELOAD`
 tricks: their loader warnings break maintainer scripts that
 parse command output, such as `shim-signed`.
 
@@ -104,8 +117,9 @@ Everything is a plain file, no submodules: `Makefile` is the
 bootstrap, `auto/config` the image configuration,
 `config/package-lists/` the package selection by role,
 `config/archives/` the third-party apt repositories with
-pinned keys, `config/hooks/` the build-time hooks (themes
-fetched at pinned commits), `config/includes.chroot/` the
+pinned keys, `config/hooks/` the five build-time hooks that cannot be
+plain files (pinned theme/PeaZip fetches, state defaults,
+single-kernel guarantee, finalize), `config/includes.chroot/` the
 files shipped in the image including desktop defaults,
 `config/includes.installer/` the debian-installer preseed and
 banner, and `config/bootloaders/grub-pc/` the GRUB menu, theme

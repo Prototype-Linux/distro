@@ -19,9 +19,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     container:
       image: debian:trixie
       options: --privileged
@@ -30,7 +35,7 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends live-build git ca-certificates shellcheck make zstd
+          apt-get install -y --no-install-recommends live-build git ca-certificates shellcheck make zstd squashfs-tools
       - name: Lint shell hooks
         run: make check
       - name: Select channel
@@ -51,18 +56,15 @@ jobs:
       # silently ignores debootstrap changes in auto/config.
       # Exact key or cold cache.
       - name: Restore live-build cache
+        id: cache
         uses: actions/cache/restore@v4
         with:
           path: cache
           key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
       - name: Configure and build
         run: make "${{ steps.channel.outputs.channel }}"
-      - name: Save live-build cache
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
-        with:
-          path: cache
-          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
+      - name: Verify shipped apt sources
+        run: ./scripts/verify-image.sh
       - name: Verify ISO exists
         run: |
           ls -lh *.iso *.packages *.contents 2>/dev/null || ls -lh
@@ -72,6 +74,12 @@ jobs:
           sha256sum prototype-linux-${{ steps.channel.outputs.channel }}.iso \
             > prototype-linux-${{ steps.channel.outputs.channel }}.iso.sha256
           mv *.packages prototype-linux-${{ steps.channel.outputs.channel }}.packages
+      - name: Save live-build cache
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: live-build-${{ hashFiles('config/package-lists/**', 'config/archives/**', 'auto/config') }}
       # Only trusted builds publish artifacts. Pull request builds run
       # for validation but never upload, so nothing downstream (the
       # website included) can pick up an ISO built from unreviewed code.

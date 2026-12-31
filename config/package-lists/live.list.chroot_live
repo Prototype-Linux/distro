@@ -1,0 +1,5 @@
+# Live session only: removed from the installed system by the
+# debian-installer (filesystem.packages-remove).
+live-boot
+live-config
+live-config-systemd

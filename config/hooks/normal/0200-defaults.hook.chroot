@@ -1,47 +1,25 @@
 #!/bin/sh
-# System defaults that cannot be expressed as plain files.
+# Defaults that are state, not files: dpkg alternatives, the
+# Flatpak system remote, the Plymouth channel variant and the
+# grub distributor suffix. Everything expressible as a file lives
+# in includes.chroot (SDDM, skel, apt config) instead of here.
 set -e
+export DEBIAN_FRONTEND=noninteractive
 
-# Chrome is the default browser. Guarded: alternatives may not exist.
-if update-alternatives --list x-www-browser >/dev/null 2>&1; then
-    update-alternatives --set x-www-browser /usr/bin/google-chrome-stable || true
-fi
-if update-alternatives --list gnome-www-browser >/dev/null 2>&1; then
-    update-alternatives --set gnome-www-browser /usr/bin/google-chrome-stable || true
-fi
+# Chrome is the default browser.
+update-alternatives --set x-www-browser /usr/bin/google-chrome-stable
+update-alternatives --set gnome-www-browser /usr/bin/google-chrome-stable
 
-# Flathub for Discover. System remote, added once at build time.
-if command -v flatpak >/dev/null 2>&1; then
-    flatpak remote-add --system --if-not-exists flathub \
-        https://dl.flathub.org/repo/flathub.flatpakrepo || true
-fi
+# Flathub for Discover. System remote, added once at build time;
+# fail the build if it does not register.
+flatpak remote-add --system --if-not-exists flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remotes --system | grep -q '^flathub'
 
-# Wayland only: SDDM offers the Plasma Wayland session and nothing else.
-# The session file itself comes from plasma-workspace; make sure no X11
-# session is advertised as the default.
-mkdir -p /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/10-prototype.conf <<'EOF'
-[General]
-DisplayServer=wayland
-
-[Theme]
-Current=breeze
-CursorTheme=Breeze_Light
-Font=Inter Display,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-
-[Users]
-DefaultPath=/usr/local/bin:/usr/bin:/bin
-EOF
-
-# Baloo indexing is always disabled. The library itself is a hard
-# dependency of Plasma and Dolphin, so it cannot be purged; the skel
-# baloofilerc turns the indexer off for every new user.
-
-# PrototypeLinux/Plymouth variant by build channel (see Makefile).
-# release -> normal, nightly -> beta, alpha -> private manual builds.
-# The release desktop default is Prototype Mountain, selected in
-# prototype-first-login.sh; Plymouth stays the normal Prototype
-# Linux image on release and follows the variant on beta/alpha.
+# Plymouth image by build channel: normal on release, beta/alpha
+# variant on those channels. The desktop wallpaper is selected in
+# prototype-first-login.sh; only Plymouth needs the file swapped
+# before the single update-initramfs in the kernel hook.
 CHANNEL="$(cat /etc/prototype-channel 2>/dev/null || echo release)"
 WALLPAPER_DIR=/usr/share/wallpapers/PrototypeLinux/contents/images
 case "$CHANNEL" in
@@ -49,41 +27,22 @@ case "$CHANNEL" in
     alpha)   VARIANT=1920x1080_alpha.png ;;
     *)       VARIANT=1920x1080.png ;;
 esac
-if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ]; then
-    cp "$WALLPAPER_DIR/$VARIANT" "$WALLPAPER_DIR/1920x1080.png"
-fi
-case "$CHANNEL" in
-    nightly|alpha) DEFAULT_WALLPAPER="PrototypeLinux ($VARIANT)" ;;
-    *)             DEFAULT_WALLPAPER="PrototypeMountain" ;;
-esac
-echo "Prototype channel: $CHANNEL (default wallpaper: $DEFAULT_WALLPAPER, Plymouth: $VARIANT)"
-
-# Plymouth follows the PrototypeLinux channel variant: normal image
-# on release, beta/alpha image on those channels. The initramfs
-# hook copies the whole theme directory when update-initramfs runs,
-# so regenerate it after the copy or the boot splash would keep
-# the release image.
-PLYMOUTH_WALLPAPER=/usr/share/plymouth/themes/prototype/wallpaper.png
-if [ "$VARIANT" != "1920x1080.png" ] && [ -f "$WALLPAPER_DIR/$VARIANT" ] \
-    && [ -f "$PLYMOUTH_WALLPAPER" ]; then
-    cp "$WALLPAPER_DIR/$VARIANT" "$PLYMOUTH_WALLPAPER"
-fi
-if command -v update-initramfs >/dev/null 2>&1; then
-    update-initramfs -u || true
+echo "Prototype channel: $CHANNEL (Plymouth: $VARIANT)"
+if [ "$VARIANT" != "1920x1080.png" ]; then
+    cp "$WALLPAPER_DIR/$VARIANT" \
+        /usr/share/plymouth/themes/prototype/wallpaper.png
 fi
 
-# No cdrom apt source: the installer medium entry breaks Discover
-# updates once the ISO is gone. Online mirrors stay untouched.
-for sources in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
-    [ -f "$sources" ] && sed -i '/^deb cdrom:/d' "$sources"
-done
-
-# Boot menu entry must read exactly "Prototype Linux".
-# grub's 10_linux appends a suffix to GRUB_DISTRIBUTOR; drop that
-# append in the installed copy. Guarded: no-op if upstream changes.
+# Boot menu entry must read exactly "Prototype Linux": grub's
+# 10_linux appends a suffix to GRUB_DISTRIBUTOR. Fail the build if
+# upstream changes the text instead of silently shipping it back.
 for grub_script in /etc/grub.d/10_linux /etc/grub.d/20_linux_xen; do
     if [ -f "$grub_script" ]; then
         # shellcheck disable=SC2016 # literal text in grub's script
         sed -i 's|OS="${GRUB_DISTRIBUTOR} GNU/Linux"|OS="${GRUB_DISTRIBUTOR}"|' "$grub_script"
+        if grep -q 'GRUB_DISTRIBUTOR} GNU/Linux' "$grub_script"; then
+            echo "ERROR: grub distributor suffix still in $grub_script" >&2
+            exit 1
+        fi
     fi
 done

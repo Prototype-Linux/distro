@@ -1,0 +1,26 @@
+#!/bin/sh
+# Finalize the image: nothing build-only ships. Removes the dpkg
+# force-unsafe-io accelerator (includes.chroot_before_packages),
+# purges build tools, one autoremove, caches, logs, machine-id.
+# Runs last, after the kernel hook, so no later apt operation
+# recreates what this cleans.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+rm -f /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
+apt-get purge -y sassc
+apt-get autoremove -y --purge
+apt-get clean
+rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
+rm -f /etc/machine-id /var/lib/dbus/machine-id
+find /var/log -type f -exec truncate -s 0 {} +
+
+# Fail rather than ship build accelerators or tools.
+test ! -e /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
+for pkg in sassc eatmydata libeatmydata1; do
+    if dpkg-query -W -f='${db:Status-Abbrev}\n' "$pkg" 2>/dev/null \
+            | grep -q '^ii'; then
+        echo "ERROR: $pkg still installed in the image" >&2
+        exit 1
+    fi
+done

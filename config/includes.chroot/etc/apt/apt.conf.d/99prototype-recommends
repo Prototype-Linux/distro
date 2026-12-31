@@ -1,0 +1,3 @@
+// Build uses --apt-recommends false; the installed system gets
+// normal Debian recommends behaviour back.
+APT::Install-Recommends "true";
