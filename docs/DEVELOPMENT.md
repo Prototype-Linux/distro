@@ -52,21 +52,17 @@ End users only need the top-level README.
   the first hook drops the FDM build list before its first
   apt call once the package source exists, and the finalize
   hook fails unless exactly one package-owned FDM source
-  ships. ONLYOFFICE is build-only here too (no
-  `.list.binary`): its runtime source and keyring ship
-  together in `config/includes.chroot/`
-  (`onlyoffice-runtime.list` signed by
-  `/etc/apt/keyrings/onlyoffice.gpg`), copied after packages
-  and before hooks, and the first hook drops the build list
-  before its first apt call. The distinct runtime name
-  survives the archives swap after the hooks, which deletes
-  `sources.list.d/onlyoffice.list` by name and the
-  `trusted.gpg.d/` build key, then runs apt update seeing
-  only the runtime definition with its keyring present.
-  Earlier `.list.binary` designs failed in CI with the
-  keyring missing at that swap. No third-party key stays
-  globally trusted in `trusted.gpg.d/` in the image, per
-  apt-secure(8). The live image carries five one-line sources
+  ships. ONLYOFFICE is one plain definition
+  (`onlyoffice.list` plus `onlyoffice.key`): live-build
+  applies plain `.list`/`.key` in both stages, installing
+  the key as `/etc/apt/trusted.gpg.d/onlyoffice.key.gpg`,
+  and never removes them, so apt sees one definition with
+  one Signed-By everywhere. Split build/runtime definitions
+  repeatedly failed in CI with Signed-By conflicts or a
+  missing keyring at the archives swap. Trade-off, accepted
+  for ONLYOFFICE only: its key stays globally trusted in
+  `trusted.gpg.d/` in the image, against the usual
+  apt-secure(8) guidance. The live image carries five one-line sources
   (four Debian suites plus the installer pool) plus the three
   third-party sources; the installed system rewrites Debian as
   deb822 with `Signed-By` in the preseed and drops the pool,

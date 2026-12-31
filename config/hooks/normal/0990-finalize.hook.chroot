@@ -8,16 +8,11 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 
 rm -f /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
-# ONLYOFFICE runtime source and keyring ship together in
-# config/includes.chroot (onlyoffice-runtime.list signed by
-# /etc/apt/keyrings/onlyoffice.gpg); the first hook dropped
-# the build list. Assert that state here: the archives swap
-# right after hooks deletes onlyoffice.list by name and the
-# trusted.gpg.d build key, then runs apt update, which must
-# see exactly the runtime definition with its key present.
-test -s /etc/apt/keyrings/onlyoffice.gpg
-test -f /etc/apt/sources.list.d/onlyoffice-runtime.list
-test ! -e /etc/apt/sources.list.d/onlyoffice.list
+# ONLYOFFICE: one plain archives definition in both stages,
+# signed by trusted.gpg.d/onlyoffice.key.gpg. Assert it is
+# the only definition before the archives swap apt update.
+test -s /etc/apt/trusted.gpg.d/onlyoffice.key.gpg
+test -f /etc/apt/sources.list.d/onlyoffice.list
 # The FDM build source was already dropped by the first hook
 # once the package's own runtime source existed (apt refuses
 # two definitions with different Signed-By); the assert below
