@@ -24,11 +24,9 @@ the same way.
   install.
 - ONLYOFFICE: `.list.chroot` plus `.key.chroot` for the
   build, and `.list.binary` for runtime, signed by
-  `/etc/apt/keyrings/onlyoffice.gpg`, shipped under
-  `config/includes.chroot_before_packages/etc/apt/keyrings/`
-  so it already exists when the archives swap activates the
-  binary list and runs apt update (plain `includes.chroot`
-  are copied only after that swap, too late), and so no
+  `/etc/apt/keyrings/onlyoffice.gpg`, installed by the
+  finalize hook from the build key before the archives swap
+  activates the binary list and runs apt update, and so no
   third-party key stays globally trusted in trusted.gpg.d
   in the image. There is no `.key.binary` on purpose: it
   would land in trusted.gpg.d.

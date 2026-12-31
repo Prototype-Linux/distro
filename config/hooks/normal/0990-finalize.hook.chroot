@@ -8,6 +8,18 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 
 rm -f /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
+# ONLYOFFICE runtime keyring: the .list.binary activates during
+# the archives swap right after hooks, which runs apt update
+# immediately, so the keyring it points at must exist by then.
+# Seeding it via includes.chroot_before_packages proved
+# unreliable in CI (run 52884354801: keyring missing at the
+# swap despite being in the repo), so install it here from the
+# build key live-build placed in trusted.gpg.d, which the swap
+# then removes. Hooks run before that swap, guaranteed.
+install -d -m 0755 /etc/apt/keyrings
+install -m 0644 /etc/apt/trusted.gpg.d/onlyoffice.key.chroot.gpg \
+    /etc/apt/keyrings/onlyoffice.gpg
+test -s /etc/apt/keyrings/onlyoffice.gpg
 # The FDM build source was already dropped by the first hook
 # once the package's own runtime source existed (apt refuses
 # two definitions with different Signed-By); the assert below
