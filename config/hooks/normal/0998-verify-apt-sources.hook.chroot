@@ -31,7 +31,7 @@ fi
 # ONLYOFFICE and FDM. No deb-src, no duplicates, nothing else.
 # Discover/PackageKit may display each component separately,
 # which inflates its source count beyond seven.
-count=$(grep -h '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/*.list | wc -l)
+count=$(grep -hc '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/*.list | awk '{s += $1} END {print s}')
 if [ "$count" -ne 7 ]; then
     echo "ERROR: expected 7 apt source lines, found $count" >&2
     grep -h '^deb' /etc/apt/sources.list /etc/apt/sources.list.d/*.list >&2 || true
