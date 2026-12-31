@@ -14,3 +14,10 @@ locales
 
 # Squashfs compression tool, checked by live-build in the chroot.
 zstd
+
+# Build-time only: fsync skipping for dpkg/apt (see
+# config/environment.chroot). Normally already installed by
+# debootstrap --include; listed here so a stale bootstrap cache
+# cannot leave the preload library missing. Purged by the 0999
+# hook before the ISO is assembled, never ships.
+eatmydata
