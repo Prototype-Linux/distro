@@ -1,0 +1,1 @@
+deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/freedownloadmanager.gpg.key.binary.gpg] https://debrepo.freedownloadmanager.org/ jammy main

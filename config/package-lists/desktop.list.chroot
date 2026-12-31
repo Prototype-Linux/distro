@@ -27,7 +27,6 @@ konsole
 # kate, but kate does not depend on kwrite, so listing kate alone
 # keeps KWrite out of the image entirely.
 kate
-ark
 gwenview
 okular
 partitionmanager

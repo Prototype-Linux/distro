@@ -4,6 +4,7 @@
 ca-certificates
 google-chrome-stable
 onlyoffice-desktopeditors
+freedownloadmanager
 vlc
 # English by default, Brazilian Portuguese included. Nothing else.
 task-english

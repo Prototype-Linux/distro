@@ -26,6 +26,10 @@ rm -f "$HOME/.local/share/applications/org.kde.kate.desktop"
 plasma-apply-lookandfeel --apply com.github.vinceliuice.Graphite-nord-dark --resetLayout || true
 disable_splash
 
+# Lock screen: solid #313745, same as the SDDM login screen.
+kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.color || true
+kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.color --group General --key Color 49,55,69 || true
+
 # Icons after the global theme, or the theme's icon choice wins.
 if [ -x /usr/lib/plasma-changeicons ]; then
     /usr/lib/plasma-changeicons Tela-nord || true

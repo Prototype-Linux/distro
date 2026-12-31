@@ -1,0 +1,29 @@
+#!/bin/sh
+# PeaZip is not in Debian and has no official apt repository, so
+# install the official Qt6 .deb at a pinned version, verified by
+# SHA-256. Bumping the version means updating both values below.
+# PeaZip replaces Ark as the archive manager.
+set -e
+
+PEAZIP_VERSION=11.5.0
+PEAZIP_SHA256=18012e589369243e002f57521cd71d1e1ecb361eb845f2a410fcee587fb20a5e
+PEAZIP_DEB="peazip_${PEAZIP_VERSION}.LINUX.Qt6-1_amd64.deb"
+
+export DEBIAN_FRONTEND=noninteractive
+
+if [ -z "${https_proxy:-}" ] && [ -n "${http_proxy:-}" ]; then
+    export https_proxy="$http_proxy"
+fi
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+wget -qO "$WORK/$PEAZIP_DEB" \
+    "https://github.com/peazip/PeaZip/releases/download/${PEAZIP_VERSION}/${PEAZIP_DEB}"
+echo "${PEAZIP_SHA256}  $WORK/$PEAZIP_DEB" | sha256sum -c -
+
+apt-get install -y --no-install-recommends "$WORK/$PEAZIP_DEB"
+
+# Fail the build if PeaZip did not land.
+dpkg-query -W -f='${Status}' peazip | grep -q 'install ok installed'
+test -x /usr/bin/peazip

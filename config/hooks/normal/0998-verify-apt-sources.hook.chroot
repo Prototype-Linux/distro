@@ -15,7 +15,7 @@ for suite in trixie trixie-security trixie-updates trixie-backports; do
     fi
 done
 
-for list in google-chrome onlyoffice; do
+for list in google-chrome onlyoffice freedownloadmanager; do
     if [ ! -f "/etc/apt/sources.list.d/${list}.list" ]; then
         echo "ERROR: /etc/apt/sources.list.d/${list}.list missing" >&2
         exit 1
@@ -27,4 +27,24 @@ if grep -rq '^deb cdrom:' /etc/apt/sources.list /etc/apt/sources.list.d/; then
     exit 1
 fi
 
-echo "apt sources ok: trixie, security, updates, backports, Chrome, ONLYOFFICE"
+# Exactly seven deb lines: four Debian suites plus Chrome,
+# ONLYOFFICE and FDM. No deb-src, no duplicates, nothing else.
+# Discover/PackageKit may display each component separately,
+# which inflates its source count beyond seven.
+count=$(grep -h '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/*.list | wc -l)
+if [ "$count" -ne 7 ]; then
+    echo "ERROR: expected 7 apt source lines, found $count" >&2
+    grep -h '^deb' /etc/apt/sources.list /etc/apt/sources.list.d/*.list >&2 || true
+    exit 1
+fi
+if grep -rq '^deb-src' /etc/apt/sources.list /etc/apt/sources.list.d/; then
+    echo "ERROR: deb-src apt source present in the image" >&2
+    exit 1
+fi
+dupes=$(grep -h '^deb ' /etc/apt/sources.list /etc/apt/sources.list.d/*.list | sort | uniq -d)
+if [ -n "$dupes" ]; then
+    echo "ERROR: duplicate apt sources: $dupes" >&2
+    exit 1
+fi
+
+echo "apt sources ok: 7 lines (trixie, security, updates, backports, Chrome, ONLYOFFICE, FDM)"
