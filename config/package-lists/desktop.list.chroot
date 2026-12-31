@@ -18,6 +18,7 @@ kdialog
 kde-config-gtk-style
 kde-config-screenlocker
 kde-config-sddm
+kscreen
 kde-spectacle
 dolphin
 dolphin-plugins
