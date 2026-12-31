@@ -46,21 +46,20 @@ End users only need the top-level README.
   `includes.chroot_before_packages`. live-build installs
   `NAME.key.chroot` as
   `/etc/apt/trusted.gpg.d/NAME.key.chroot.gpg`, and each build
-  list's `signed-by` points there. Chrome and FDM are
-  build-only (`.list.chroot` plus `.key.chroot`) because
-  their packages create their own runtime sources on install;
-  the first hook drops the FDM build list before its first
-  apt call once the package source exists, and the finalize
-  hook fails unless exactly one package-owned FDM source
-  ships. ONLYOFFICE is one plain definition
-  (`onlyoffice.list` plus `onlyoffice.key`): live-build
-  applies plain `.list`/`.key` in both stages, installing
-  the key as `/etc/apt/trusted.gpg.d/onlyoffice.key.gpg`,
-  and never removes them, so apt sees one definition with
-  one Signed-By everywhere. Split build/runtime definitions
-  repeatedly failed in CI with Signed-By conflicts or a
-  missing keyring at the archives swap. Trade-off, accepted
-  for ONLYOFFICE only: its key stays globally trusted in
+  list's `signed-by` points there. Chrome is build-only
+  (`.list.chroot` plus `.key.chroot`) because its package
+  creates its own runtime source on install. ONLYOFFICE and
+  FDM are one plain definition each (`NAME.list` plus
+  `NAME.key`): live-build applies plain `.list`/`.key` in
+  both stages, installing the key as
+  `/etc/apt/trusted.gpg.d/NAME.key.gpg`, and never removes
+  them, so apt sees one definition with one Signed-By
+  everywhere. Split build/runtime definitions repeatedly
+  failed in CI with Signed-By conflicts or a missing keyring
+  at the archives swap, and neither package creates its own
+  runtime source (FDM shipped with no source at all when
+  declared build-only). Trade-off, accepted for these two
+  only: their keys stay globally trusted in
   `trusted.gpg.d/` in the image, against the usual
   apt-secure(8) guidance. The live image carries five one-line sources
   (four Debian suites plus the installer pool) plus the three

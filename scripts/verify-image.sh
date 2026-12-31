@@ -3,16 +3,13 @@
 # place that sees the end state (a chroot hook runs before
 # live-build swaps chroot archives for binary ones).
 # Live image: 4 Debian suites + installer pool in sources.list,
-# Chrome as deb822 .sources, ONLYOFFICE as one plain archives
-# definition (onlyoffice.list + onlyoffice.key, applied by
-# live-build in both stages, signed by
-# /etc/apt/trusted.gpg.d/onlyoffice.key.gpg; trade-off: that
-# key is globally trusted, accepted for ONLYOFFICE only after
-# repeated Signed-By conflicts with split definitions), and
-# exactly one
-# FDM source: the package's own, signed by
-# /usr/share/keyrings/freedownloadmanager.gpg (its postinst
-# creates it; declaring a second one conflicts on Signed-By).
+# Chrome as deb822 .sources, and ONLYOFFICE and FDM each as
+# one plain archives definition (NAME.list + NAME.key, applied
+# by live-build in both stages, signed by
+# /etc/apt/trusted.gpg.d/NAME.key.gpg; trade-off: those keys
+# are globally trusted, accepted for these two only after
+# repeated Signed-By conflicts with split definitions and
+# neither package creating its own runtime source).
 # Installed system: preseed rewrites Debian as deb822 and drops
 # the pool, leaving seven sources.
 set -e
@@ -21,7 +18,7 @@ test -f "$SQUASHFS"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 unsquashfs -quiet -dest "$WORK/root" "$SQUASHFS" \
-    etc/apt etc/dpkg/dpkg.cfg.d usr/share/keyrings >/dev/null
+    etc/apt etc/dpkg/dpkg.cfg.d >/dev/null
 APT="$WORK/root/etc/apt"
 fail() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -61,23 +58,32 @@ test -s "$APT/trusted.gpg.d/onlyoffice.key.gpg" \
 grep -q "signed-by=/etc/apt/trusted.gpg.d/onlyoffice.key.gpg" \
     "$APT/sources.list.d/onlyoffice.list" \
     || fail "onlyoffice not signed by its own keyring"
-# FDM: exactly one source mentioning its repository, signed by
-# the keyring its package installs; no second definition.
+# FDM: exactly one source mentioning its repository, the plain
+# archives definition, signed by its own keyring present,
+# non-empty and world-readable. Its package creates no source.
+test -f "$APT/sources.list.d/freedownloadmanager.list" \
+    || fail "freedownloadmanager.list missing"
 fdm_files="$(grep -rl 'debrepo.freedownloadmanager.org' \
     "$APT/sources.list.d/" || true)"
 [ "$(printf '%s\n' "$fdm_files" | grep -c .)" -eq 1 ] \
     || fail "expected exactly one FDM source, found: $fdm_files"
-grep -qi 'signed-by[:=] */usr/share/keyrings/freedownloadmanager.gpg' \
-    "$fdm_files" || fail "FDM source not signed by its keyring"
-test -f "$WORK/root/usr/share/keyrings/freedownloadmanager.gpg" \
-    || fail "FDM keyring missing"
-# No third-party key may be globally trusted except the one
-# documented ONLYOFFICE key above: nothing else in
-# trusted.gpg.d may mention a third-party vendor.
+[ "$fdm_files" = "$APT/sources.list.d/freedownloadmanager.list" ] \
+    || fail "FDM source is not freedownloadmanager.list: $fdm_files"
+test -s "$APT/trusted.gpg.d/freedownloadmanager.key.gpg" \
+    || fail "FDM keyring missing or empty"
+[ -n "$(find "$APT/trusted.gpg.d/freedownloadmanager.key.gpg" -perm -o=r)" ] \
+    || fail "FDM keyring not world-readable"
+grep -q "signed-by=/etc/apt/trusted.gpg.d/freedownloadmanager.key.gpg" \
+    "$APT/sources.list.d/freedownloadmanager.list" \
+    || fail "FDM not signed by its own keyring"
+# No third-party key may be globally trusted except the two
+# documented keys above: nothing else in trusted.gpg.d may
+# mention a third-party vendor.
 if [ -d "$APT/trusted.gpg.d" ]; then
     third_party="$(find "$APT/trusted.gpg.d" -maxdepth 1 \
         \( \( -iname '*onlyoffice*' ! -iname 'onlyoffice.key.gpg' \) \
-           -o -iname '*freedownloadmanager*' \
+           -o \( -iname '*freedownloadmanager*' \
+                 ! -iname 'freedownloadmanager.key.gpg' \) \
            -o -iname '*google*' -o -iname '*chrome*' \) -print)"
     [ -z "$third_party" ] \
         || fail "third-party key in trusted.gpg.d: $third_party"
@@ -89,4 +95,4 @@ if grep -rq '^deb cdrom:' "$APT/"; then
 fi
 test ! -e "$WORK/root/etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io" \
     || fail "build accelerator shipped"
-echo "image sources ok: 5 one-line (Debian + pool) + Chrome deb822 + ONLYOFFICE list + FDM package source"
+echo "image sources ok: 5 one-line (Debian + pool) + Chrome deb822 + ONLYOFFICE list + FDM list"

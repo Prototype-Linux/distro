@@ -22,23 +22,19 @@ the same way.
 - Google Chrome: build-only `.list.chroot` plus `.key.chroot`
   here, because its package creates its own runtime source on
   install.
-- ONLYOFFICE: one plain definition, `onlyoffice.list` plus
-  `onlyoffice.key`. live-build applies plain `.list`/`.key`
-  in both the chroot and binary stages (installing the key
-  as `/etc/apt/trusted.gpg.d/onlyoffice.key.gpg`) and never
-  removes them, so apt sees exactly one definition with one
+- ONLYOFFICE and Free Download Manager: one plain
+  definition each, `NAME.list` plus `NAME.key`. live-build
+  applies plain `.list`/`.key` in both the chroot and
+  binary stages (installing the key as
+  `/etc/apt/trusted.gpg.d/NAME.key.gpg`) and never removes
+  them, so apt sees exactly one definition with one
   Signed-By in every stage. Split build/runtime definitions
   repeatedly failed in CI with Signed-By conflicts or a
-  missing keyring at the archives swap. Trade-off, accepted
-  for ONLYOFFICE only: its key stays globally trusted in
+  missing keyring at the archives swap, and neither package
+  creates its own runtime source (FDM shipped with no source
+  at all when declared build-only). Trade-off, accepted for
+  these two only: their keys stay globally trusted in
   trusted.gpg.d in the image.
-- Free Download Manager: build-only `.list.chroot` plus
-  `.key.chroot` here, like Chrome, because its package
-  creates its own runtime source signed by
-  `/usr/share/keyrings/freedownloadmanager.gpg`. The first
-  hook drops the build list before its first apt call once
-  that package source exists, and the finalize hook fails
-  the build unless exactly one package-owned source ships.
 
 Signing key fingerprints:
 

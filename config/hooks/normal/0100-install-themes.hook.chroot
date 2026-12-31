@@ -15,28 +15,10 @@ if [ -z "${https_proxy:-}" ] && [ -n "${http_proxy:-}" ]; then
     export https_proxy="$http_proxy"
 fi
 
-# The FDM build source (config/archives/*.list.chroot, signed by
-# the build key live-build puts in trusted.gpg.d) must go before
-# the first apt call in the hooks: the installed FDM package
-# creates its own runtime source signed by
-# /usr/share/keyrings/freedownloadmanager.gpg, and apt refuses
-# two definitions of one repository with different Signed-By.
-# If the package overwrote freedownloadmanager.list itself, or
-# created no source, the file stays and the finalize hook fails
-# the build unless exactly one package-owned source remains.
-fdm_build=/etc/apt/sources.list.d/freedownloadmanager.list
-for f in /etc/apt/sources.list.d/*; do
-    [ -f "$f" ] || continue
-    [ "$f" = "$fdm_build" ] && continue
-    if grep -q 'debrepo.freedownloadmanager.org' "$f"; then
-        rm -f "$fdm_build"
-        break
-    fi
-done
-
-# ONLYOFFICE needs no dedupe: one plain archives definition
-# (onlyoffice.list + onlyoffice.key) applies in both stages
-# with the same Signed-By, so apt never sees a conflict.
+# ONLYOFFICE and FDM need no dedupe: one plain archives
+# definition each (NAME.list + NAME.key) applies in both
+# stages with the same Signed-By, so apt never sees a
+# conflict. Neither package creates its own runtime source.
 
 apt-get update
 # Build-time only. Purged again by the finalize hook.

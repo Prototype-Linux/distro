@@ -8,15 +8,14 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 
 rm -f /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
-# ONLYOFFICE: one plain archives definition in both stages,
-# signed by trusted.gpg.d/onlyoffice.key.gpg. Assert it is
-# the only definition before the archives swap apt update.
+# ONLYOFFICE and FDM: one plain archives definition each in
+# both stages, signed by trusted.gpg.d/NAME.key.gpg. Assert
+# both are present before the archives swap apt update;
+# neither package creates its own runtime source.
 test -s /etc/apt/trusted.gpg.d/onlyoffice.key.gpg
 test -f /etc/apt/sources.list.d/onlyoffice.list
-# The FDM build source was already dropped by the first hook
-# once the package's own runtime source existed (apt refuses
-# two definitions with different Signed-By); the assert below
-# proves exactly one package-owned definition ships.
+test -s /etc/apt/trusted.gpg.d/freedownloadmanager.key.gpg
+test -f /etc/apt/sources.list.d/freedownloadmanager.list
 apt-get purge -y sassc
 apt-get autoremove -y --purge
 apt-get clean
@@ -26,24 +25,6 @@ find /var/log -type f -exec truncate -s 0 {} +
 
 # Fail rather than ship build accelerators or tools.
 test ! -e /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
-fdm_count=0
-for f in /etc/apt/sources.list.d/*; do
-    [ -f "$f" ] || continue
-    if grep -q 'debrepo.freedownloadmanager.org' "$f"; then
-        fdm_count=$((fdm_count + 1))
-        # The build definition points at the trusted.gpg.d key
-        # live-build removes before the binary stage; shipping
-        # it would leave a source signed by a missing key.
-        if grep -q 'trusted.gpg.d/freedownloadmanager' "$f"; then
-            echo "ERROR: FDM build source still present in $f" >&2
-            exit 1
-        fi
-    fi
-done
-if [ "$fdm_count" -ne 1 ]; then
-    echo "ERROR: expected exactly one FDM apt source, found $fdm_count" >&2
-    exit 1
-fi
 for pkg in sassc eatmydata libeatmydata1; do
     if dpkg-query -W -f='${db:Status-Abbrev}\n' "$pkg" 2>/dev/null \
             | grep -q '^ii'; then
