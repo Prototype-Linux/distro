@@ -3,7 +3,10 @@
 # place that sees the end state (a chroot hook runs before
 # live-build swaps chroot archives for binary ones).
 # Live image: 4 Debian suites + installer pool in sources.list,
-# Chrome/ONLYOFFICE/FDM as deb822 .sources with own keyrings.
+# Chrome/ONLYOFFICE as deb822 .sources with own keyrings, and
+# exactly one FDM source: the package's own, signed by
+# /usr/share/keyrings/freedownloadmanager.gpg (its postinst
+# creates it; declaring a second one conflicts on Signed-By).
 # Installed system: preseed rewrites Debian as deb822 and drops
 # the pool, leaving seven sources.
 set -e
@@ -12,7 +15,7 @@ test -f "$SQUASHFS"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 unsquashfs -quiet -dest "$WORK/root" "$SQUASHFS" \
-    etc/apt etc/dpkg/dpkg.cfg.d >/dev/null
+    etc/apt etc/dpkg/dpkg.cfg.d usr/share/keyrings >/dev/null
 APT="$WORK/root/etc/apt"
 fail() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -25,20 +28,32 @@ grep -q 'file:/run/live/medium' "$APT/sources.list" \
 count="$(grep -c '^deb ' "$APT/sources.list")"
 [ "$count" -eq 5 ] || fail "expected 5 one-line sources, found $count"
 
-for name in google-chrome onlyoffice freedownloadmanager; do
+for name in google-chrome onlyoffice; do
     test -f "$APT/sources.list.d/${name}.sources" \
         || fail "${name}.sources missing"
     test ! -e "$APT/sources.list.d/${name}.list" \
         || fail "duplicate ${name}.list shipped"
 done
+test -f "$APT/keyrings/onlyoffice.gpg" || fail "onlyoffice keyring missing"
+grep -q "Signed-By: /etc/apt/keyrings/onlyoffice.gpg" \
+    "$APT/sources.list.d/onlyoffice.sources" \
+    || fail "onlyoffice not signed by its own keyring"
+# FDM: exactly one source mentioning its repository, signed by
+# the keyring its package installs; no second definition.
+fdm_files="$(grep -rl 'debrepo.freedownloadmanager.org' \
+    "$APT/sources.list.d/" || true)"
+[ "$(printf '%s\n' "$fdm_files" | grep -c .)" -eq 1 ] \
+    || fail "expected exactly one FDM source, found: $fdm_files"
+grep -qi 'signed-by[:=] */usr/share/keyrings/freedownloadmanager.gpg' \
+    "$fdm_files" || fail "FDM source not signed by its keyring"
+test -f "$WORK/root/usr/share/keyrings/freedownloadmanager.gpg" \
+    || fail "FDM keyring missing"
+# Third-party keys must never be globally trusted.
 for name in onlyoffice freedownloadmanager; do
-    test -f "$APT/keyrings/${name}.gpg" || fail "${name} keyring missing"
-    grep -q "Signed-By: /etc/apt/keyrings/${name}.gpg" \
-        "$APT/sources.list.d/${name}.sources" \
-        || fail "${name} not signed by its own keyring"
-    # Third-party keys must never be globally trusted.
     test ! -e "$APT/trusted.gpg.d/${name}.key.gpg" \
         || fail "${name} key in trusted.gpg.d"
+    test ! -e "$APT/trusted.gpg.d/${name}.key.chroot.gpg" \
+        || fail "${name} build key shipped in trusted.gpg.d"
 done
 test -f "$APT/preferences.d/backports-kernel.pref" \
     || fail "backports kernel pin missing from image"
@@ -47,4 +62,4 @@ if grep -rq '^deb cdrom:' "$APT/"; then
 fi
 test ! -e "$WORK/root/etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io" \
     || fail "build accelerator shipped"
-echo "image sources ok: 5 one-line (Debian + pool) + 3 deb822"
+echo "image sources ok: 5 one-line (Debian + pool) + Chrome/ONLYOFFICE deb822 + FDM package source"

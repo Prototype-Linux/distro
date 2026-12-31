@@ -33,14 +33,22 @@ End users only need the top-level README.
   text editor (in trixie `kwrite` hard-depends on `kate`, not
   the reverse).
 - Chrome, ONLYOFFICE and Free Download Manager come from their
-  official apt repositories, declared in `config/archives/`
-  with pinned signing keys, build-only (`.list.chroot`).
-  At runtime each is a deb822 `.sources` file signed by its
-  own key in `/etc/apt/keyrings/` (Chrome migrates its own
-  source that way when installed), never a globally trusted
-  key in `trusted.gpg.d/`, per apt-secure(8). The live image
+  official apt repositories with pinned signing keys, exactly
+  one definition per repository at every stage: a second
+  definition with a different `Signed-By` makes apt refuse to
+  read any sources. ONLYOFFICE is declared once, as a deb822
+  `.sources` plus keyring under
+  `config/includes.chroot_before_packages/`, so it serves the
+  build and stays at runtime. Chrome and FDM instead get a
+  build-only `.list.chroot` in `config/archives/` because
+  their packages create their own runtime source on install
+  (FDM's is signed by
+  `/usr/share/keyrings/freedownloadmanager.gpg`, which is why
+  the build list points at that same keyring, seeded before
+  packages). No third-party key is ever globally trusted in
+  `trusted.gpg.d/`, per apt-secure(8). The live image
   carries five one-line sources (four Debian suites plus the
-  installer pool) and the three deb822 files; the installed
+  installer pool) plus the three third-party sources; the installed
   system rewrites Debian as deb822 with `Signed-By` in the
   preseed and drops the pool, leaving seven sources. CI verifies the
   shipped squashfs with `scripts/verify-image.sh`, because a

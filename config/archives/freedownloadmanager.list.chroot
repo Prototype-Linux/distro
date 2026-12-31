@@ -1,1 +1,1 @@
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/freedownloadmanager.key.chroot.gpg] https://debrepo.freedownloadmanager.org/ jammy main
+deb [arch=amd64 signed-by=/usr/share/keyrings/freedownloadmanager.gpg] https://debrepo.freedownloadmanager.org/ jammy main
