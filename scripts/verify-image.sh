@@ -19,7 +19,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 unsquashfs -quiet -dest "$WORK/root" "$SQUASHFS" \
     etc/apt etc/dpkg/dpkg.cfg.d etc/opt/chrome \
-    etc/default/grub.d etc/xdg/autostart >/dev/null
+    etc/default/grub.d etc/xdg/autostart usr/local/bin >/dev/null
 APT="$WORK/root/etc/apt"
 fail() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -120,6 +120,14 @@ grep -qx 'Exec=/opt/freedownloadmanager/fdm --hidden' \
 if grep -qx 'Hidden=true' "$fdm_autostart"; then
     fail "FDM autostart entry is disabled"
 fi
+# Panel launchers are written explicitly by first-login; filtering
+# the schema default wrote an empty list and an icon-less panel.
+first_login="$WORK/root/usr/local/bin/prototype-first-login.sh"
+for launcher in google-chrome org.kde.dolphin \
+    onlyoffice-desktopeditors; do
+    grep -q "applications:${launcher}.desktop" "$first_login" \
+        || fail "panel launcher ${launcher} missing from first-login"
+done
 # Dual boot: update-grub must run os-prober (GRUB >= 2.06 skips
 # it unless explicitly enabled).
 grep -q 'GRUB_DISABLE_OS_PROBER="false"' \

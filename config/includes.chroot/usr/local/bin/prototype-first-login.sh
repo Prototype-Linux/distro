@@ -113,21 +113,21 @@ for (const panel of panels()) {
         widget.writeConfig("showActionButtonCaptions", true);
         widget.reloadConfig();
     }
-    // Pinned launchers: the task manager schema default includes
-    // System Settings and Discover; drop those two, keep the rest.
+    // Pinned launchers, explicit: readConfig("launchers") returns
+    // empty on a fresh panel because the schema default (System
+    // Settings, Discover, Dolphin, ...) is never materialized in
+    // appletsrc, so filtering it wrote an empty list and left the
+    // panel with no app icons at all. Write the full desired set:
+    // Chrome, Dolphin, ONLYOFFICE. No Discover or
+    // System Settings, per the panel design.
     for (const type of ["org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"]) {
         for (const widget of panel.widgets(type)) {
             widget.currentConfigGroup = ["General"];
-            let launchers = widget.readConfig("launchers", "");
-            if (!Array.isArray(launchers)) {
-                launchers = String(launchers).split(",");
-            }
-            launchers = launchers.filter(function (launcher) {
-                return launcher.indexOf("systemsettings") === -1
-                    && launcher.indexOf("org.kde.discover") === -1
-                    && launcher.indexOf("plasma-discover") === -1;
-            });
-            widget.writeConfig("launchers", launchers.join(","));
+            widget.writeConfig("launchers", [
+                "applications:google-chrome.desktop",
+                "applications:org.kde.dolphin.desktop",
+                "applications:onlyoffice-desktopeditors.desktop"
+            ].join(","));
             widget.reloadConfig();
         }
     }
