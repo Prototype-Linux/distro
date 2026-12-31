@@ -3,8 +3,9 @@
 # place that sees the end state (a chroot hook runs before
 # live-build swaps chroot archives for binary ones).
 # Live image: 4 Debian suites + installer pool in sources.list,
-# Chrome/ONLYOFFICE as deb822 .sources with own keyrings, and
-# exactly one FDM source: the package's own, signed by
+# Chrome as deb822 .sources, ONLYOFFICE as the .list.binary
+# signed by /etc/apt/keyrings/onlyoffice.gpg, and exactly one
+# FDM source: the package's own, signed by
 # /usr/share/keyrings/freedownloadmanager.gpg (its postinst
 # creates it; declaring a second one conflicts on Signed-By).
 # Installed system: preseed rewrites Debian as deb822 and drops
@@ -28,15 +29,17 @@ grep -q 'file:/run/live/medium' "$APT/sources.list" \
 count="$(grep -c '^deb ' "$APT/sources.list")"
 [ "$count" -eq 5 ] || fail "expected 5 one-line sources, found $count"
 
-for name in google-chrome onlyoffice; do
-    test -f "$APT/sources.list.d/${name}.sources" \
-        || fail "${name}.sources missing"
-    test ! -e "$APT/sources.list.d/${name}.list" \
-        || fail "duplicate ${name}.list shipped"
-done
+test -f "$APT/sources.list.d/google-chrome.sources" \
+    || fail "google-chrome.sources missing"
+test ! -e "$APT/sources.list.d/google-chrome.list" \
+    || fail "duplicate google-chrome.list shipped"
+test -f "$APT/sources.list.d/onlyoffice.list" \
+    || fail "onlyoffice.list missing"
+test ! -e "$APT/sources.list.d/onlyoffice.sources" \
+    || fail "duplicate onlyoffice.sources shipped"
 test -f "$APT/keyrings/onlyoffice.gpg" || fail "onlyoffice keyring missing"
-grep -q "Signed-By: /etc/apt/keyrings/onlyoffice.gpg" \
-    "$APT/sources.list.d/onlyoffice.sources" \
+grep -q "signed-by=/etc/apt/keyrings/onlyoffice.gpg" \
+    "$APT/sources.list.d/onlyoffice.list" \
     || fail "onlyoffice not signed by its own keyring"
 # FDM: exactly one source mentioning its repository, signed by
 # the keyring its package installs; no second definition.
@@ -62,4 +65,4 @@ if grep -rq '^deb cdrom:' "$APT/"; then
 fi
 test ! -e "$WORK/root/etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io" \
     || fail "build accelerator shipped"
-echo "image sources ok: 5 one-line (Debian + pool) + Chrome/ONLYOFFICE deb822 + FDM package source"
+echo "image sources ok: 5 one-line (Debian + pool) + Chrome deb822 + ONLYOFFICE list + FDM package source"

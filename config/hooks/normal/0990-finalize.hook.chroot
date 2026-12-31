@@ -8,21 +8,10 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 
 rm -f /etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io
-# The FDM source is seeded before packages, together with its
-# keyring, because config/archives/ lists are applied (and apt
-# updated) before includes.chroot_before_packages are copied.
-# If the FDM package created its own source on install, drop
-# the seeded one so exactly one definition ships; if it did
-# not, the seeded one stays as the runtime source.
-fdm_seeded=/etc/apt/sources.list.d/freedownloadmanager.list
-for f in /etc/apt/sources.list.d/*; do
-    [ -f "$f" ] || continue
-    [ "$f" = "$fdm_seeded" ] && continue
-    if grep -q 'debrepo.freedownloadmanager.org' "$f"; then
-        rm -f "$fdm_seeded"
-        break
-    fi
-done
+# The FDM build source was already dropped by the first hook
+# once the package's own runtime source existed (apt refuses
+# two definitions with different Signed-By); the assert below
+# proves exactly one package-owned definition ships.
 apt-get purge -y sassc
 apt-get autoremove -y --purge
 apt-get clean
@@ -37,6 +26,13 @@ for f in /etc/apt/sources.list.d/*; do
     [ -f "$f" ] || continue
     if grep -q 'debrepo.freedownloadmanager.org' "$f"; then
         fdm_count=$((fdm_count + 1))
+        # The build definition points at the trusted.gpg.d key
+        # live-build removes before the binary stage; shipping
+        # it would leave a source signed by a missing key.
+        if grep -q 'trusted.gpg.d/freedownloadmanager' "$f"; then
+            echo "ERROR: FDM build source still present in $f" >&2
+            exit 1
+        fi
     fi
 done
 if [ "$fdm_count" -ne 1 ]; then

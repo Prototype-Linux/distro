@@ -4,20 +4,37 @@ Exactly one definition per repository at every stage: a second
 definition with a different Signed-By makes apt refuse to read
 any sources.
 
+Timing, from live-build's chroot_archives: `config/archives/`
+is applied and apt is updated before package-lists are
+installed and before `includes.chroot_before_packages` are
+copied, and live-build does not run another apt update after
+copying those includes. A repository needed to install
+packages must therefore be declared here, never seeded under
+`includes.chroot_before_packages` (the packages would be
+unlocatable). live-build installs `NAME.list.chroot` as
+`/etc/apt/sources.list.d/NAME.list` and `NAME.key.chroot` as
+`/etc/apt/trusted.gpg.d/NAME.key.chroot.gpg` (`.asc` if the
+key is ASCII-armored), so a build list's `signed-by` must
+point at that trusted.gpg.d path. After the hooks, the chroot
+lists and keys are removed and the `.binary` ones installed
+the same way.
+
 - Google Chrome: build-only `.list.chroot` plus `.key.chroot`
   here, because its package creates its own runtime source on
-  install. live-build copies the key and runs apt update when
-  applying `config/archives/`, before
-  `includes.chroot_before_packages` are copied, so an archives
-  list must never point at a keyring seeded there.
-- ONLYOFFICE and Free Download Manager: source plus keyring
-  together under `config/includes.chroot_before_packages/`
-  (ONLYOFFICE as deb822 `.sources`, FDM as `.list` signed by
-  `/usr/share/keyrings/freedownloadmanager.gpg`, the keyring
-  its package uses). They appear only after the archives apt
-  update, in time for the package-lists update. If the FDM
-  package creates its own source on install, the finalize
-  hook drops the seeded one so exactly one definition ships.
+  install.
+- ONLYOFFICE: `.list.chroot` plus `.key.chroot` for the
+  build, and `.list.binary` for runtime, signed by
+  `/etc/apt/keyrings/onlyoffice.gpg`, shipped under
+  `config/includes.chroot/etc/apt/keyrings/` so no
+  third-party key stays globally trusted in trusted.gpg.d
+  in the image. There is no `.key.binary` on purpose.
+- Free Download Manager: build-only `.list.chroot` plus
+  `.key.chroot` here, like Chrome, because its package
+  creates its own runtime source signed by
+  `/usr/share/keyrings/freedownloadmanager.gpg`. The first
+  hook drops the build list before its first apt call once
+  that package source exists, and the finalize hook fails
+  the build unless exactly one package-owned source ships.
 
 Signing key fingerprints:
 

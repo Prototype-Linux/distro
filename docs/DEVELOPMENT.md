@@ -36,29 +36,34 @@ End users only need the top-level README.
   official apt repositories with pinned signing keys, exactly
   one definition per repository at every stage: a second
   definition with a different `Signed-By` makes apt refuse to
-  read any sources. Timing matters: live-build applies
-  `config/archives/` and runs apt update before copying
-  `includes.chroot_before_packages`, so an archives list must
-  never point at a keyring seeded there. Chrome therefore
-  gets a build-only `.list.chroot` plus `.key.chroot` in
-  `config/archives/` (its package creates the runtime source
-  on install), while ONLYOFFICE and FDM declare source plus
-  keyring together under
-  `config/includes.chroot_before_packages/`, appearing in
-  time for the package-lists apt update and staying at
-  runtime. FDM's source is signed by
-  `/usr/share/keyrings/freedownloadmanager.gpg`, the keyring
-  its package uses; if the package creates its own source,
-  the finalize hook drops the seeded one. No third-party key
-  is ever globally trusted in
-  `trusted.gpg.d/`, per apt-secure(8). The live image
-  carries five one-line sources (four Debian suites plus the
-  installer pool) plus the three third-party sources; the installed
-  system rewrites Debian as deb822 with `Signed-By` in the
-  preseed and drops the pool, leaving seven sources. CI verifies the
-  shipped squashfs with `scripts/verify-image.sh`, because a
-  chroot hook runs before the binary archives are swapped in
-  and cannot see the final state. The FDM Chrome extension
+  read any sources. Timing matters, per live-build's
+  `chroot_archives`: `config/archives/` is applied and apt is
+  updated before package-lists are installed and before
+  `includes.chroot_before_packages` are copied, with no
+  further apt update after those includes, so a repository
+  needed to install packages must be declared in
+  `config/archives/`, never seeded under
+  `includes.chroot_before_packages`. live-build installs
+  `NAME.key.chroot` as
+  `/etc/apt/trusted.gpg.d/NAME.key.chroot.gpg`, and each build
+  list's `signed-by` points there. Chrome and FDM are
+  build-only (`.list.chroot` plus `.key.chroot`) because
+  their packages create their own runtime sources on install;
+  the first hook drops the FDM build list before its first
+  apt call once the package source exists, and the finalize
+  hook fails unless exactly one package-owned FDM source
+  ships. ONLYOFFICE also has a `.list.binary` for runtime,
+  signed by `/etc/apt/keyrings/onlyoffice.gpg` shipped under
+  `config/includes.chroot/`, so no third-party key stays
+  globally trusted in `trusted.gpg.d/` in the image, per
+  apt-secure(8). The live image carries five one-line sources
+  (four Debian suites plus the installer pool) plus the three
+  third-party sources; the installed system rewrites Debian as
+  deb822 with `Signed-By` in the preseed and drops the pool,
+  leaving seven sources. CI verifies the shipped squashfs
+  with `scripts/verify-image.sh`, because a chroot hook runs
+  before the binary archives are swapped in and cannot see
+  the final state. The FDM Chrome extension
   (`ahmpjcflkgiildlgicmcieglgoilbfdp`) is preinstalled through
   Chrome's external-extension preferences file in
   `config/includes.chroot/opt/google/chrome/extensions/`, not a
