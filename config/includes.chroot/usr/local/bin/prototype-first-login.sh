@@ -21,6 +21,14 @@ disable_splash
 plasma-apply-lookandfeel --apply com.github.vinceliuice.Graphite-nord-dark --resetLayout || true
 disable_splash
 
+# Window decoration: Graphite-dark, not the look-and-feel
+# package's Graphite-dark-round default. Applying the global
+# theme above rewrites kwinrc, so set it after, then ask KWin
+# to reconfigure so it takes effect in this session.
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae || true
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__Graphite-dark || true
+qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+
 # Icons after the global theme, or the theme's icon choice wins.
 if [ -x /usr/lib/plasma-changeicons ]; then
     /usr/lib/plasma-changeicons Tela-nord || true
@@ -34,10 +42,9 @@ fi
 # then also set it through the PlasmaShell scripting API, which
 # writes the containment config directly.
 # Default by build channel: final releases use Prototype Mountain;
-# nightly/beta and alpha keep the PrototypeLinux image, which the
-# channel hook has already swapped for the beta/alpha variant.
-# Plymouth is separate and unchanged: normal on release, beta/alpha
-# variant on those channels.
+# nightly/beta and alpha read their PrototypeLinux variant file
+# directly here. Plymouth is separate: the defaults hook copies
+# the same channel variant into the Plymouth theme at build time.
 CHANNEL="$(cat /etc/prototype-channel 2>/dev/null || echo release)"
 case "$CHANNEL" in
     nightly)
@@ -66,12 +73,12 @@ for (const desktop of desktops()) {
 
 # Desktop icons, exactly as configured in Desktop Folder Settings:
 # Top to Bottom, Align left, Manual sorting, Folders first, medium
-# icon size, Medium label width, 2 text lines, folder preview popups,
+# icon size, Narrow label width, 2 text lines, folder preview popups,
 # inline rename. Folder View schema (plasma-desktop containments/
 # desktop main.xml): arrangement 1 = Columns, alignment 0 = Left,
 # sortMode 0 = Manual/unsorted (the 01-/02-/03-/04- prefixes in
 # ~/Desktop keep Trash first, then Chrome, Discover, ONLYOFFICE),
-# iconSize 2 = 48px, labelWidth 1 = Medium. reloadConfig() is
+# iconSize 2 = 48px, labelWidth 0 = Narrow. reloadConfig() is
 # required or the running containment keeps the old layout.
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
 for (const desktop of desktops()) {
@@ -87,7 +94,7 @@ for (const desktop of desktops()) {
     desktop.writeConfig("popups", true);
     desktop.writeConfig("previews", true);
     desktop.writeConfig("iconSize", 2);
-    desktop.writeConfig("labelWidth", 1);
+    desktop.writeConfig("labelWidth", 0);
     desktop.writeConfig("textLines", 2);
     desktop.reloadConfig();
 }' || true
@@ -118,8 +125,8 @@ for (const panel of panels()) {
     // Settings, Discover, Dolphin, ...) is never materialized in
     // appletsrc, so filtering it wrote an empty list and left the
     // panel with no app icons at all. Write the full desired set:
-    // Chrome, Dolphin, ONLYOFFICE. No Discover or
-    // System Settings, per the panel design. The value must stay
+    // Chrome, Dolphin, Discover, ONLYOFFICE. No System
+    // Settings, per the panel design. The value must stay
     // a JS array: launchers is a StringList in the task manager
     // schema, and writeConfig stores a plain string as one entry
     // with its commas escaped, which the panel showed as a single
@@ -130,6 +137,7 @@ for (const panel of panels()) {
             widget.writeConfig("launchers", [
                 "applications:google-chrome.desktop",
                 "applications:org.kde.dolphin.desktop",
+                "applications:org.kde.discover.desktop",
                 "applications:onlyoffice-desktopeditors.desktop"
             ]);
             widget.reloadConfig();

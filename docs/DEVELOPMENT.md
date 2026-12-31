@@ -43,6 +43,14 @@ End users only need the top-level README.
   Windows dual boot in the menu. Guided resize/free-space
   remains the dual-boot path; Windows is never erased without
   the user choosing whole-disk and confirming on screen.
+  No root password is asked: `passwd/root-login false` skips
+  the root account and the regular user created on screen is
+  a sudoer; the preseed late_command then copies that user's
+  password hash to root in the target shadow, so root's
+  password is the same as the sudo user's. No password is
+  preseeded in the repository. Trade-off, requested: root
+  login is enabled with that shared password instead of
+  staying locked as in a stock Debian sudo install.
 - Lean KDE: no PIM/Akonadi, games, GIMP, LibreOffice, KDE Connect
   or Vault; Baloo indexing always disabled. Kate is the only
   text editor (in trixie `kwrite` hard-depends on `kate`, not
@@ -124,6 +132,24 @@ End users only need the top-level README.
   managed and the user can still change every setting. No
   `skip_first_run_ui`: that would suppress sign-in too.
 - Login (SDDM) and lock screen use the solid color `#313745`.
+- Panel launchers, in order: Chrome, Dolphin, Discover,
+  ONLYOFFICE. Desktop icons in the same spirit: Trash, Chrome,
+  Discover, ONLYOFFICE, with the Desktop Folder settings from
+  the reference screenshot (Top to Bottom, Align left, Manual,
+  Folders first, icon size 2, Narrow labels, 2 text lines, no
+  tooltips, folder preview popups, inline rename), all written
+  by first-login. Window decoration is Graphite-dark, not the
+  look-and-feel's Graphite-dark-round, re-applied after the
+  theme reset. The panel is opaque by design: the theme hook
+  copies the solid panel background over the translucent
+  artwork, so no opacity mode shows through.
+- No Emoji Selector and no GNOME-GTK-Theme-Setting in the app
+  menu. The emoji picker is part of plasma-desktop and cannot
+  be uninstalled alone, so a Hidden desktop override in
+  /usr/local/share/applications shadows it and the skel
+  disables its Meta+. shortcut. The GNOME entry came from the
+  Graphite GTK theme install and never opened (missing
+  PyGObject/Gtk4); the theme hook deletes it at the source.
 - **No version number yet.** Prototype Linux has no version
   scheme, so `etc/os-release` carries no `VERSION`,
   `VERSION_ID` or `VERSION_CODENAME` (all optional in

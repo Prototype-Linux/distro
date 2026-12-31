@@ -28,10 +28,8 @@ case "$CHANNEL" in
     *)       VARIANT=1920x1080.png ;;
 esac
 echo "Prototype channel: $CHANNEL (Plymouth: $VARIANT)"
-if [ "$VARIANT" != "1920x1080.png" ]; then
-    cp "$WALLPAPER_DIR/$VARIANT" \
-        /usr/share/plymouth/themes/prototype/wallpaper.png
-fi
+cp "$WALLPAPER_DIR/$VARIANT" \
+    /usr/share/plymouth/themes/prototype/wallpaper.png
 
 # Boot menu entry must read exactly "Prototype Linux": grub's
 # 10_linux appends a suffix to GRUB_DISTRIBUTOR. Fail the build if

@@ -20,7 +20,7 @@ your choice.
 ## Included
 
 Google Chrome (with the Free Download Manager extension),
-ONLYOFFICE, Free Download Manager, VLC, Kate, Discover with
+ONLYOFFICE, Free Download Manager, VLC, Kate, PeaZip, Discover with
 Flatpak, Dolphin, Konsole, printing and scanning support, and
 automatic security updates. English by default, Brazilian
 Portuguese included.

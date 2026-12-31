@@ -22,7 +22,11 @@ unsquashfs -quiet -dest "$WORK/root" "$SQUASHFS" \
     etc/default/grub.d etc/xdg/autostart etc/xdg/mimeapps.list \
     opt/google/chrome/initial_preferences opt/google/chrome/bookmarks.html \
     etc/os-release etc/issue etc/motd usr/local/bin \
-    usr/share/applications >/dev/null
+    usr/share/applications usr/local/share/applications \
+    etc/skel/.config/kglobalshortcutsrc \
+    usr/share/plasma/desktoptheme/Graphite-nord-dark/widgets/panel-background.svg \
+    usr/share/plasma/desktoptheme/Graphite-nord-dark/solid/widgets/panel-background.svg \
+    >/dev/null
 APT="$WORK/root/etc/apt"
 fail() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -41,10 +45,6 @@ test ! -e "$APT/sources.list.d/google-chrome.list" \
     || fail "duplicate google-chrome.list shipped"
 test -f "$APT/sources.list.d/onlyoffice.list" \
     || fail "onlyoffice.list missing"
-test ! -e "$APT/sources.list.d/onlyoffice-runtime.list" \
-    || fail "duplicate onlyoffice-runtime.list shipped"
-test ! -e "$APT/sources.list.d/onlyoffice.sources" \
-    || fail "duplicate onlyoffice.sources shipped"
 # ONLYOFFICE: exactly one source mentioning its repository,
 # signed by its own keyring, which must ship present, non-empty
 # and readable by everyone (apt drops privileges to _apt; a
@@ -126,14 +126,15 @@ fi
 # Panel launchers are written explicitly by first-login; filtering
 # the schema default wrote an empty list and an icon-less panel.
 # The desktop IDs are the real ones from the shipped packages
-# (google-chrome-stable, dolphin, onlyoffice-desktopeditors), so
+# (google-chrome-stable, dolphin, plasma-discover,
+# onlyoffice-desktopeditors), so
 # each file must exist in the image, not just be named in the
 # script. The launchers value must stay a JS array: joining it
 # into one comma string stored a single escaped entry and the
 # panel showed one broken Chrome shortcut only.
 first_login="$WORK/root/usr/local/bin/prototype-first-login.sh"
 for launcher in google-chrome org.kde.dolphin \
-    onlyoffice-desktopeditors; do
+    org.kde.discover onlyoffice-desktopeditors; do
     grep -q "applications:${launcher}.desktop" "$first_login" \
         || fail "panel launcher ${launcher} missing from first-login"
     test -f "$WORK/root/usr/share/applications/${launcher}.desktop" \
@@ -142,6 +143,45 @@ done
 if grep -q 'join(",")' "$first_login"; then
     fail "panel launchers joined into one string, must stay an array"
 fi
+# Launcher order is Chrome, Dolphin, Discover, ONLYOFFICE.
+order="$(grep -o 'applications:[a-z.-]*\.desktop' "$first_login" \
+    | head -n 4 | tr '\n' ' ')"
+[ "$order" = "applications:google-chrome.desktop applications:org.kde.dolphin.desktop applications:org.kde.discover.desktop applications:onlyoffice-desktopeditors.desktop " ] \
+    || fail "panel launcher order wrong: $order"
+# Desktop Folder settings from the reference screenshot and the
+# Graphite-dark (not -round) window decoration, re-applied by
+# first-login after the look-and-feel reset.
+for setting in 'writeConfig("arrangement", 1)' \
+    'writeConfig("alignment", 0)' 'writeConfig("sortMode", 0)' \
+    'writeConfig("sortDirsFirst", true)' \
+    'writeConfig("toolTips", false)' \
+    'writeConfig("renameInline", true)' \
+    'writeConfig("popups", true)' 'writeConfig("iconSize", 2)' \
+    'writeConfig("labelWidth", 0)' 'writeConfig("textLines", 2)' \
+    '__aurorae__svg__Graphite-dark' 'panel.opacity = "opaque"'; do
+    grep -qF "$setting" "$first_login" \
+        || fail "first-login setting missing: $setting"
+done
+if grep -q '__aurorae__svg__Graphite-dark-round' "$first_login"; then
+    fail "window decoration must be Graphite-dark, not -round"
+fi
+# Opaque panel: theme root panel background must be the solid
+# artwork, and the broken GNOME GTK theme app the Graphite GTK
+# install drops must not ship. Emoji Selector (part of
+# plasma-desktop, cannot be uninstalled alone) is hidden by a
+# higher-precedence Hidden override and its shortcut disabled
+# in the skel.
+cmp -s "$WORK/root/usr/share/plasma/desktoptheme/Graphite-nord-dark/widgets/panel-background.svg" \
+    "$WORK/root/usr/share/plasma/desktoptheme/Graphite-nord-dark/solid/widgets/panel-background.svg" \
+    || fail "panel background is not the opaque solid artwork"
+test ! -e "$WORK/root/usr/share/applications/org.gnome.GTK4ThemeSwitcher.desktop" \
+    || fail "GNOME-GTK-Theme-Setting shipped"
+grep -qx 'Hidden=true' \
+    "$WORK/root/usr/local/share/applications/org.kde.plasma.emojier.desktop" \
+    || fail "Emoji Selector not hidden"
+grep -qx '_launch=none' \
+    "$WORK/root/etc/skel/.config/kglobalshortcutsrc" \
+    || fail "Emoji Selector shortcut not disabled"
 # Default applications: .deb always opens in Discover (PeaZip
 # also claims the type as an archive, which made FDM show an
 # app chooser), and Chrome is the default browser. The system

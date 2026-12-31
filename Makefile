@@ -15,7 +15,7 @@
 # version scheme. When versioning starts, set this one value
 # and wire it into os-release VERSION/VERSION_ID (About,
 # fastfetch), the installer banner and GRUB menu titles.
-# See docs/DEVELOPMENT.md, "Versioning".
+# See docs/DEVELOPMENT.md, "No version number yet".
 PROTOTYPE_VERSION :=
 
 CHANNEL_FILE := config/includes.chroot/etc/prototype-channel

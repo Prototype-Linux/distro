@@ -2,39 +2,11 @@
 
 Exactly one definition per repository at every stage: a second
 definition with a different Signed-By makes apt refuse to read
-any sources.
-
-Timing, from live-build's chroot_archives: `config/archives/`
-is applied and apt is updated before package-lists are
-installed and before `includes.chroot_before_packages` are
-copied, and live-build does not run another apt update after
-copying those includes. A repository needed to install
-packages must therefore be declared here, never seeded under
-`includes.chroot_before_packages` (the packages would be
-unlocatable). live-build installs `NAME.list.chroot` as
-`/etc/apt/sources.list.d/NAME.list` and `NAME.key.chroot` as
-`/etc/apt/trusted.gpg.d/NAME.key.chroot.gpg` (`.asc` if the
-key is ASCII-armored), so a build list's `signed-by` must
-point at that trusted.gpg.d path. After the hooks, the chroot
-lists and keys are removed and the `.binary` ones installed
-the same way.
-
-- Google Chrome: build-only `.list.chroot` plus `.key.chroot`
-  here, because its package creates its own runtime source on
-  install.
-- ONLYOFFICE and Free Download Manager: one plain
-  definition each, `NAME.list` plus `NAME.key`. live-build
-  applies plain `.list`/`.key` in both the chroot and
-  binary stages (installing the key as
-  `/etc/apt/trusted.gpg.d/NAME.key.gpg`) and never removes
-  them, so apt sees exactly one definition with one
-  Signed-By in every stage. Split build/runtime definitions
-  repeatedly failed in CI with Signed-By conflicts or a
-  missing keyring at the archives swap, and neither package
-  creates its own runtime source (FDM shipped with no source
-  at all when declared build-only). Trade-off, accepted for
-  these two only: their keys stay globally trusted in
-  trusted.gpg.d in the image.
+any sources. The full rationale (live-build timing, plain vs
+`.chroot` definitions, the trusted.gpg.d trade-off accepted
+for ONLYOFFICE and FDM) is in docs/DEVELOPMENT.md, "Design
+decisions". Do not split a definition into build/runtime
+halves: that repeatedly failed in CI.
 
 Signing key fingerprints:
 

@@ -4,7 +4,7 @@
 # just "Prototype Linux", never the Debian base version.
 # When versioning starts, set the single PROTOTYPE_VERSION
 # variable in the Makefile and add VERSION/VERSION_ID here
-# from it; see docs/DEVELOPMENT.md, "Versioning".
+# from it; see docs/DEVELOPMENT.md, "No version number yet".
 PRETTY_NAME="Prototype Linux"
 NAME="Prototype Linux"
 ID=prototype
