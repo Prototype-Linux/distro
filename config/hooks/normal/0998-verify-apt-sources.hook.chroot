@@ -1,0 +1,30 @@
+#!/bin/sh
+# Fail the build if the Debian apt sources ever disappear from the
+# image. live-build regenerates /etc/apt/sources.list from the
+# binary mirrors after the hooks run (chroot_archives remove), with
+# the same suites checked here, and the installer's late_command
+# rewrites the same entries in the installed system. Chrome and
+# ONLYOFFICE lists must survive alongside them, with no cdrom entry.
+set -e
+
+for suite in trixie trixie-security trixie-updates trixie-backports; do
+    if ! grep -q "^deb .* ${suite} " /etc/apt/sources.list; then
+        echo "ERROR: Debian suite ${suite} missing from /etc/apt/sources.list" >&2
+        cat /etc/apt/sources.list >&2 || true
+        exit 1
+    fi
+done
+
+for list in google-chrome onlyoffice; do
+    if [ ! -f "/etc/apt/sources.list.d/${list}.list" ]; then
+        echo "ERROR: /etc/apt/sources.list.d/${list}.list missing" >&2
+        exit 1
+    fi
+done
+
+if grep -rq '^deb cdrom:' /etc/apt/sources.list /etc/apt/sources.list.d/; then
+    echo "ERROR: cdrom apt source present in the image" >&2
+    exit 1
+fi
+
+echo "apt sources ok: trixie, security, updates, backports, Chrome, ONLYOFFICE"
