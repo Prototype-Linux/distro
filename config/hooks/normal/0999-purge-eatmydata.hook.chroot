@@ -1,9 +1,0 @@
-#!/bin/sh
-# eatmydata is a build-time accelerator only (see
-# config/environment.chroot); it must not ship in the ISO.
-# This runs last so every earlier hook still benefits. Unset the
-# preload for the purge itself, otherwise every process apt spawns
-# after the library is removed prints an ld.so warning.
-set -e
-export DEBIAN_FRONTEND=noninteractive
-LD_PRELOAD= apt-get purge -y eatmydata libeatmydata1 2>/dev/null || true

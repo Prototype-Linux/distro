@@ -72,6 +72,13 @@ CI uses the same entry points: pushes to `main` and the scheduled
 build run `make nightly`, version tags run `make release`, and a
 manual dispatch can pick any channel.
 
+Package installation inside the disposable build chroot uses dpkg's
+`force-unsafe-io` (see `config/includes.chroot_before_packages/`),
+removed by the final hook before the ISO is assembled, so the
+shipped system keeps dpkg's safe I/O. No `LD_PRELOAD` tricks:
+their loader warnings break maintainer scripts that parse command
+output, such as `shim-signed`.
+
 `auto/config` is the single source of truth for the image configuration.
 Do not edit the generated `config/common`, `config/bootstrap`,
 `config/chroot` or `config/binary` files by hand; change `auto/config`

@@ -63,6 +63,29 @@ if [ "$count" -ne 1 ] || [ "$boot_count" -ne 1 ]; then
         "and $boot_count /boot/vmlinuz-* files" >&2
     exit 1
 fi
+# The kept kernel must be the backports one (its version carries
+# the ~bpo suffix), never the trixie kernel alone: a stale cache or
+# a broken pin must fail the build instead of silently shipping
+# the older kernel.
+case "$keep_ver" in
+    *'~bpo'*) ;;
+    *)
+        echo "ERROR: kept kernel $keep_pkg $keep_ver is not from" \
+            "trixie-backports" >&2
+        exit 1
+        ;;
+esac
+meta_ver="$(dpkg-query -W -f='${Version}' linux-image-amd64 \
+    2>/dev/null || true)"
+case "$meta_ver" in
+    ''|*'~bpo'*) ;;
+    *)
+        echo "ERROR: linux-image-amd64 $meta_ver is not from" \
+            "trixie-backports" >&2
+        exit 1
+        ;;
+esac
+
 echo "Single kernel in image: $keep_pkg $keep_ver"
 
 if command -v update-initramfs >/dev/null 2>&1; then

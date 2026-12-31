@@ -30,7 +30,7 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends live-build git ca-certificates shellcheck make zstd eatmydata
+          apt-get install -y --no-install-recommends live-build git ca-certificates shellcheck make zstd
       - name: Lint shell hooks
         run: make check
       - name: Select channel
@@ -48,9 +48,8 @@ jobs:
       # Package/bootstrap cache: PR runs may restore the main cache
       # but never save, so unreviewed code cannot poison later builds.
       # No restore-keys fallback on purpose: a stale bootstrap cache
-      # silently ignores debootstrap changes in auto/config (it hid
-      # the eatmydata --include, leaving LD_PRELOAD pointing at a
-      # missing library). Exact key or cold cache.
+      # silently ignores debootstrap changes in auto/config.
+      # Exact key or cold cache.
       - name: Restore live-build cache
         uses: actions/cache/restore@v4
         with:

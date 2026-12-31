@@ -1,17 +1,14 @@
 #!/bin/sh
 # No pipe to tee here: a pipe would mask lb build's exit code in sh,
 # letting a failed build look successful to CI.
-# eatmydata skips fsync in the disposable build chroot; the chroot
-# side is wired through config/environment.chroot and the package is
-# purged again before the ISO is assembled. Do not use the eatmydata
-# wrapper script here: it preloads the bare name libeatmydata.so,
-# which ld.so cannot resolve on trixie (the cache only indexes the
-# SONAME libeatmydata.so.1 and /usr/lib/libeatmydata does not exist),
-# so host commands print ld.so warnings. Preload the absolute
-# multiarch path instead, when the library is installed.
+#
+# No LD_PRELOAD/eatmydata either, on the host or in the chroot: when
+# the library is absent inside the chroot, ld.so prints a warning on
+# every process, and maintainer scripts that capture command output
+# break on the polluted text (shim-signed's preinst parses mokutil
+# output and aborts on anything unexpected). The fsync speedup comes
+# from dpkg's own force-unsafe-io instead, enabled only during the
+# build through includes.chroot_before_packages and removed by the
+# 0999 hook before the ISO is assembled.
 set -e
-if [ -e /usr/lib/x86_64-linux-gnu/libeatmydata.so ]; then
-    LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libeatmydata.so
-    export LD_PRELOAD
-fi
 lb build noauto "${@}"
