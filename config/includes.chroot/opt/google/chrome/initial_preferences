@@ -1,12 +1,21 @@
 {
-  "bookmark_bar": {
-    "show_on_all_tabs": true
-  },
-  "omnibox": {
-    "prevent_url_elisions": true
-  },
-  "distribution": {
-    "import_bookmarks": true,
-    "import_bookmarks_from_file": "/opt/google/chrome/bookmarks.html"
-  }
+    "bookmark_bar": {
+        "show_on_all_tabs": true
+    },
+    "browser": {
+        "check_default_browser": false
+    },
+    "distribution": {
+        "import_bookmarks": true,
+        "import_bookmarks_from_file": "/opt/google/chrome/bookmarks.html",
+        "make_chrome_default_for_user": true,
+        "require_eula": false,
+        "suppress_first_run_default_browser_prompt": true
+    },
+    "omnibox": {
+        "prevent_url_elisions": true
+    },
+    "user_experience_metrics": {
+        "reporting_enabled": true
+    }
 }

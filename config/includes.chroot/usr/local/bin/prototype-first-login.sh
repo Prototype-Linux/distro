@@ -119,7 +119,11 @@ for (const panel of panels()) {
     // appletsrc, so filtering it wrote an empty list and left the
     // panel with no app icons at all. Write the full desired set:
     // Chrome, Dolphin, ONLYOFFICE. No Discover or
-    // System Settings, per the panel design.
+    // System Settings, per the panel design. The value must stay
+    // a JS array: launchers is a StringList in the task manager
+    // schema, and writeConfig stores a plain string as one entry
+    // with its commas escaped, which the panel showed as a single
+    // broken Chrome shortcut and no Dolphin or ONLYOFFICE at all.
     for (const type of ["org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"]) {
         for (const widget of panel.widgets(type)) {
             widget.currentConfigGroup = ["General"];
@@ -127,7 +131,7 @@ for (const panel of panels()) {
                 "applications:google-chrome.desktop",
                 "applications:org.kde.dolphin.desktop",
                 "applications:onlyoffice-desktopeditors.desktop"
-            ].join(","));
+            ]);
             widget.reloadConfig();
         }
     }

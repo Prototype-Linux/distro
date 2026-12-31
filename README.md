@@ -1,13 +1,13 @@
 # Prototype Linux
 
-A Debian 13 based distribution with KDE Plasma, made for people
+A distribution based on Debian with KDE Plasma, made for people
 switching from Windows: a familiar bottom panel, a searchable menu
 and double-click installers, on a stable Debian base.
 
 ## Download
 
 Nightly builds are published from this repository's GitHub Actions
-runs, and at https://prototypelinux.lucmsilva.com
+runs, and at https://prototypelinux.pixelfucker.org
 
 ## Try and install
 

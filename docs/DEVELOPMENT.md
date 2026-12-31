@@ -108,7 +108,43 @@ End users only need the top-level README.
   the creation wizard in the live session. Trade-off: secrets
   are only as protected as the user's files until the user sets
   a wallet password.
+- Default applications ship in the system-wide
+  `etc/xdg/mimeapps.list` (sysadmin level, below the user's
+  own choices): `.deb` packages always open in Discover, with
+  PeaZip's association for the Debian package types removed
+  (PeaZip claims them as archives, which made FDM show an app
+  chooser), and Chrome is the default browser for http, https
+  and HTML.
+- Chrome first run shows no terms, analytics or
+  default-browser prompts, but the sign-in prompt stays. This
+  is `initial_preferences` only (`require_eula: false`,
+  metrics reporting on, make Chrome default and suppress the
+  default-browser prompt; nothing suppresses sign-in),
+  never a managed policy, so the browser does not show as
+  managed and the user can still change every setting. No
+  `skip_first_run_ui`: that would suppress sign-in too.
 - Login (SDDM) and lock screen use the solid color `#313745`.
+- **No version number yet.** Prototype Linux has no version
+  scheme, so `etc/os-release` carries no `VERSION`,
+  `VERSION_ID` or `VERSION_CODENAME` (all optional in
+  os-release(5)); About screens and fastfetch show just
+  "Prototype Linux", never the Debian base version (13).
+  The single switch for later is `PROTOTYPE_VERSION` in the
+  Makefile, currently empty. When versioning starts, set
+  that one value and wire it into every place a version
+  would show: `VERSION`/`VERSION_ID` in
+  `config/includes.chroot/etc/os-release` (KDE About,
+  fastfetch and every os-release reader), the installer
+  banner/preseed, the GRUB menu titles in
+  `config/bootloaders/grub-pc/` and the ISO file name in
+  CI. Until then `scripts/verify-image.sh` fails the build
+  if a version creeps back into os-release.
+- **One project link:** https://prototypelinux.pixelfucker.org
+  is the only Prototype Linux site URL used anywhere
+  (os-release `HOME_URL`, Chrome bookmark, README). The
+  older prototypelinux.lucmsilva.com name pointed at the
+  same site and must not come back; verify-image fails if
+  it ships.
 
 ## Building
 
@@ -176,3 +212,16 @@ files shipped in the image including desktop defaults,
 `config/includes.installer/` the debian-installer preseed and
 banner, and `config/bootloaders/grub-pc/` the GRUB menu, theme
 and splash that live-build also uses for EFI.
+
+
+## Visible branding
+
+User-visible identity is Prototype Linux everywhere obvious:
+os-release (no version yet), GRUB distributor and menu, Plymouth,
+SDDM, installer banner, issue/motd, fastfetch, welcome dialog,
+hostname `prototype`, and the installed apt source file
+`prototype.sources`. Debian stays only where it is technical and
+honest: apt suite names and mirror URLs (trixie), package names,
+`ID_LIKE=debian`, debian-installer internals and its texts,
+`/etc/debian_version` from base-files, and build documentation.
+Prototype is based on Debian and does not pretend otherwise.

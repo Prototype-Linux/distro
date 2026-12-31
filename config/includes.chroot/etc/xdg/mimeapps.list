@@ -1,0 +1,27 @@
+# System-wide default applications (freedesktop mime-apps spec:
+# /etc/xdg/mimeapps.list is the sysadmin override level, below
+# the user's own ~/.config/mimeapps.list, so users can still
+# change these in KDE settings).
+#
+# .deb packages always open in Discover, never in PeaZip:
+# PeaZip's desktop entry also claims the Debian package types
+# (it can browse them as archives), which made FDM ask which
+# app to use. Discover is the default and PeaZip's association
+# is removed, so no chooser appears.
+#
+# Chrome is the default browser for web links and HTML.
+[Default Applications]
+application/vnd.debian.binary-package=org.kde.discover.desktop;
+application/x-deb=org.kde.discover.desktop;
+x-scheme-handler/http=google-chrome.desktop;
+x-scheme-handler/https=google-chrome.desktop;
+text/html=google-chrome.desktop;
+application/xhtml+xml=google-chrome.desktop;
+
+[Added Associations]
+application/vnd.debian.binary-package=org.kde.discover.desktop;
+application/x-deb=org.kde.discover.desktop;
+
+[Removed Associations]
+application/vnd.debian.binary-package=peazip.desktop;io.github.peazip.PeaZip.desktop;
+application/x-deb=peazip.desktop;io.github.peazip.PeaZip.desktop;

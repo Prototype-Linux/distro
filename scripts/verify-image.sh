@@ -19,7 +19,10 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 unsquashfs -quiet -dest "$WORK/root" "$SQUASHFS" \
     etc/apt etc/dpkg/dpkg.cfg.d etc/opt/chrome \
-    etc/default/grub.d etc/xdg/autostart usr/local/bin >/dev/null
+    etc/default/grub.d etc/xdg/autostart etc/xdg/mimeapps.list \
+    opt/google/chrome/initial_preferences opt/google/chrome/bookmarks.html \
+    etc/os-release etc/issue etc/motd usr/local/bin \
+    usr/share/applications >/dev/null
 APT="$WORK/root/etc/apt"
 fail() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -122,15 +125,111 @@ if grep -qx 'Hidden=true' "$fdm_autostart"; then
 fi
 # Panel launchers are written explicitly by first-login; filtering
 # the schema default wrote an empty list and an icon-less panel.
+# The desktop IDs are the real ones from the shipped packages
+# (google-chrome-stable, dolphin, onlyoffice-desktopeditors), so
+# each file must exist in the image, not just be named in the
+# script. The launchers value must stay a JS array: joining it
+# into one comma string stored a single escaped entry and the
+# panel showed one broken Chrome shortcut only.
 first_login="$WORK/root/usr/local/bin/prototype-first-login.sh"
 for launcher in google-chrome org.kde.dolphin \
     onlyoffice-desktopeditors; do
     grep -q "applications:${launcher}.desktop" "$first_login" \
         || fail "panel launcher ${launcher} missing from first-login"
+    test -f "$WORK/root/usr/share/applications/${launcher}.desktop" \
+        || fail "panel launcher ${launcher}.desktop not in image"
 done
+if grep -q 'join(",")' "$first_login"; then
+    fail "panel launchers joined into one string, must stay an array"
+fi
+# Default applications: .deb always opens in Discover (PeaZip
+# also claims the type as an archive, which made FDM show an
+# app chooser), and Chrome is the default browser. The system
+# mimeapps.list must ship with both defaults and the PeaZip
+# association removed, and the desktop files must exist.
+mimeapps="$WORK/root/etc/xdg/mimeapps.list"
+test -f "$mimeapps" || fail "system mimeapps.list missing"
+for deb_type in application/vnd.debian.binary-package \
+    application/x-deb; do
+    grep -qx "${deb_type}=org.kde.discover.desktop;" "$mimeapps" \
+        || fail "Discover not default for ${deb_type}"
+done
+grep -q 'peazip.desktop' "$mimeapps" \
+    || fail "PeaZip .deb association not removed in mimeapps.list"
+for web_type in x-scheme-handler/http x-scheme-handler/https \
+    text/html; do
+    grep -qx "${web_type}=google-chrome.desktop;" "$mimeapps" \
+        || fail "Chrome not default for ${web_type}"
+done
+test -f "$WORK/root/usr/share/applications/org.kde.discover.desktop" \
+    || fail "org.kde.discover.desktop not in image"
+# Chrome first run: no terms, analytics or default-browser
+# prompts, but the sign-in prompt stays. This is done with
+# initial_preferences only, never a managed policy, so the
+# browser does not show as managed. Sign-in must stay allowed:
+# fail if anything suppresses it.
+chrome_prefs="$WORK/root/opt/google/chrome/initial_preferences"
+test -f "$chrome_prefs" || fail "Chrome initial_preferences missing"
+for pref in '"check_default_browser": false' \
+    '"make_chrome_default_for_user": true' \
+    '"suppress_first_run_default_browser_prompt": true' \
+    '"require_eula": false' \
+    '"reporting_enabled": true'; do
+    grep -qF "$pref" "$chrome_prefs" \
+        || fail "Chrome initial preference missing: $pref"
+done
+if grep -qE 'skip_first_run_ui|BrowserSignin|SyncDisabled' \
+    "$chrome_prefs"; then
+    fail "Chrome sign-in prompt must stay, do not suppress it"
+fi
+test ! -e "$WORK/root/etc/opt/chrome/policies" \
+    || fail "Chrome managed policies shipped, browser would show managed"
 # Dual boot: update-grub must run os-prober (GRUB >= 2.06 skips
 # it unless explicitly enabled).
 grep -q 'GRUB_DISABLE_OS_PROBER="false"' \
     "$WORK/root/etc/default/grub.d/10-prototype.cfg" \
     || fail "os-prober not enabled for dual boot"
-echo "image sources ok: 5 one-line (Debian + pool) + Chrome deb822 + ONLYOFFICE list + FDM list"
+# Identity: no version scheme yet, so os-release must carry
+# no VERSION/VERSION_ID/VERSION_CODENAME (About showed the
+# Debian base "13"), the logo stays, and the only project
+# link is the .org one, in os-release and the Chrome
+# bookmark; the old .com site name must not ship.
+os_release="$WORK/root/etc/os-release"
+test -f "$os_release" || fail "os-release missing"
+if grep -qE '^(VERSION|VERSION_ID|VERSION_CODENAME)=' "$os_release"; then
+    fail "os-release carries a version, Prototype has none yet"
+fi
+grep -qx 'LOGO=prototype-logo' "$os_release" \
+    || fail "os-release LOGO missing"
+grep -qx 'HOME_URL="https://prototypelinux.pixelfucker.org/"' \
+    "$os_release" || fail "os-release HOME_URL is not the .org link"
+if grep -rq 'prototypelinux.lucmsilva.com' "$os_release" \
+    "$WORK/root/opt/google/chrome/bookmarks.html"; then
+    fail "old .com Prototype link shipped, only .org stays"
+fi
+grep -q 'https://prototypelinux.pixelfucker.org/' \
+    "$WORK/root/opt/google/chrome/bookmarks.html" \
+    || fail "Chrome bookmark is not the .org link"
+# Visible branding: Prototype in the obvious places, Debian
+# only technical (suites, mirrors, ID_LIKE, installer internals).
+grep -qx 'PRETTY_NAME="Prototype Linux"' "$os_release" \
+    || fail "os-release PRETTY_NAME is not Prototype Linux"
+grep -qx 'NAME="Prototype Linux"' "$os_release" \
+    || fail "os-release NAME is not Prototype Linux"
+grep -q 'Prototype Linux' "$WORK/root/etc/issue" \
+    || fail "etc/issue is not Prototype branded"
+grep -q 'Prototype Linux' "$WORK/root/etc/motd" \
+    || fail "etc/motd is not Prototype branded"
+grep -q 'GRUB_DISTRIBUTOR="Prototype Linux"' \
+    "$WORK/root/etc/default/grub.d/10-prototype.cfg" \
+    || fail "GRUB distributor is not Prototype Linux"
+if grep -qiE 'debian|trixie' "$WORK/root/etc/issue" \
+    "$WORK/root/etc/motd" \
+    "$WORK/root/etc/default/grub.d/10-prototype.cfg"; then
+    fail "visible Debian branding shipped in identity files"
+fi
+if grep -iE 'debian|trixie' "$os_release" \
+    | grep -qv '^#\|^ID_LIKE=debian$'; then
+    fail "visible Debian branding shipped in os-release"
+fi
+echo "image ok: sources, defaults, identity without version, .org link only"

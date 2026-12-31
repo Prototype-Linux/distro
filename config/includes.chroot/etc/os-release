@@ -1,11 +1,15 @@
+# Prototype Linux has no version scheme yet: VERSION,
+# VERSION_ID and VERSION_CODENAME are intentionally absent
+# (os-release(5) makes them optional), so About screens show
+# just "Prototype Linux", never the Debian base version.
+# When versioning starts, set the single PROTOTYPE_VERSION
+# variable in the Makefile and add VERSION/VERSION_ID here
+# from it; see docs/DEVELOPMENT.md, "Versioning".
 PRETTY_NAME="Prototype Linux"
 NAME="Prototype Linux"
-VERSION_ID="13"
-VERSION="13"
 ID=prototype
 ID_LIKE=debian
-VERSION_CODENAME=trixie
-HOME_URL="https://prototypelinux.lucmsilva.com/"
+HOME_URL="https://prototypelinux.pixelfucker.org/"
 SUPPORT_URL="https://github.com/Prototype-Linux/distro/issues"
 BUG_REPORT_URL="https://github.com/Prototype-Linux/distro/issues"
 LOGO=prototype-logo

@@ -11,6 +11,13 @@
 #   make alpha     configure + build a private alpha ISO
 #   make clean     remove build artifacts
 
+# Single version switch: empty while Prototype Linux has no
+# version scheme. When versioning starts, set this one value
+# and wire it into os-release VERSION/VERSION_ID (About,
+# fastfetch), the installer banner and GRUB menu titles.
+# See docs/DEVELOPMENT.md, "Versioning".
+PROTOTYPE_VERSION :=
+
 CHANNEL_FILE := config/includes.chroot/etc/prototype-channel
 
 .PHONY: release nightly alpha build config clean check
