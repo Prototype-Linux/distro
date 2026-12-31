@@ -18,7 +18,8 @@ test -f "$SQUASHFS"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 unsquashfs -quiet -dest "$WORK/root" "$SQUASHFS" \
-    etc/apt etc/dpkg/dpkg.cfg.d >/dev/null
+    etc/apt etc/dpkg/dpkg.cfg.d etc/opt/chrome \
+    etc/default/grub.d etc/xdg/autostart >/dev/null
 APT="$WORK/root/etc/apt"
 fail() { echo "ERROR: $1" >&2; exit 1; }
 
@@ -95,4 +96,33 @@ if grep -rq '^deb cdrom:' "$APT/"; then
 fi
 test ! -e "$WORK/root/etc/dpkg/dpkg.cfg.d/99-prototype-build-unsafe-io" \
     || fail "build accelerator shipped"
+# FDM browser integration: the package ships the native host
+# binary (/opt/freedownloadmanager/wenativehost) but no Chrome
+# manifest; the app only writes a per-user one after first run,
+# so a fresh live profile's extension cannot reach it and
+# downloads fall back to Chrome. The system-wide manifest must
+# ship, pointing at the binary, for our extension ID.
+fdm_manifest="$WORK/root/etc/opt/chrome/native-messaging-hosts/org.freedownloadmanager.fdm5.cnh.json"
+test -f "$fdm_manifest" || fail "FDM native messaging manifest missing"
+grep -q '"/opt/freedownloadmanager/wenativehost"' "$fdm_manifest" \
+    || fail "FDM manifest does not point at wenativehost"
+grep -q 'ahmpjcflkgiildlgicmcieglgoilbfdp' "$fdm_manifest" \
+    || fail "FDM manifest does not allow our extension"
+# The extension only hands downloads to a running FDM; with the
+# app closed Chrome downloads normally. FDM must autostart
+# hidden in the tray in every KDE session (live and installed),
+# exactly once: the system-wide entry, no skel duplicate.
+fdm_autostart="$WORK/root/etc/xdg/autostart/freedownloadmanager.desktop"
+test -f "$fdm_autostart" || fail "FDM autostart entry missing"
+grep -qx 'Exec=/opt/freedownloadmanager/fdm --hidden' \
+    "$fdm_autostart" \
+    || fail "FDM autostart does not start fdm --hidden"
+if grep -qx 'Hidden=true' "$fdm_autostart"; then
+    fail "FDM autostart entry is disabled"
+fi
+# Dual boot: update-grub must run os-prober (GRUB >= 2.06 skips
+# it unless explicitly enabled).
+grep -q 'GRUB_DISABLE_OS_PROBER="false"' \
+    "$WORK/root/etc/default/grub.d/10-prototype.cfg" \
+    || fail "os-prober not enabled for dual boot"
 echo "image sources ok: 5 one-line (Debian + pool) + Chrome deb822 + ONLYOFFICE list + FDM list"

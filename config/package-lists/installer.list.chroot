@@ -1,6 +1,13 @@
-# Graphical debian-installer support.
+# Bootloader stack for the installed system. Explicit, not left
+# to recommends (the image builds with --apt-recommends false):
+# grub2-common provides update-grub, without which grub-installer
+# leaves an ESP grub with no grub.cfg (minimal shell on boot).
 grub-efi-amd64
+grub-efi-amd64-bin
 grub-efi-amd64-signed
+grub-common
+grub2-common
 shim-signed
 efibootmgr
+# Dual boot: update-grub runs this to find Windows.
 os-prober

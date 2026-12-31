@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Free Download Manager
+Comment=Start Free Download Manager hidden in the tray so the Chrome extension can hand downloads to it
+Exec=/opt/freedownloadmanager/fdm --hidden
+Icon=/opt/freedownloadmanager/icon.png
+Terminal=false
+Categories=Network;FileTransfer;P2P;
+StartupWMClass=fdm
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
